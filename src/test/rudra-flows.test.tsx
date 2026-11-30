@@ -105,15 +105,17 @@ describe("Rudra portfolio & studio workflows", () => {
     expect(await screen.findByText(/Thank you for reaching out\./i)).toBeInTheDocument();
   }, 20000);
 
-  it("renders Testimonials page, Heritage Gallery lightbox, and updated social channels", async () => {
+  it("renders Testimonials page with Write a review button, Heritage Gallery lightbox, and updated social channels", async () => {
     await renderRoute("/testimonials");
     expect(await screen.findByRole("heading", { name: /^Testimonials$/i })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Write a review/i })).toBeInTheDocument();
     expect(
       screen.getByRole("button", { name: /Request a custom commission/i }),
     ).toBeInTheDocument();
 
     cleanup();
     await renderRoute("/");
+    expect(screen.getByRole("button", { name: /Write a review/i })).toBeInTheDocument();
 
     const instagramLinks = await screen.findAllByRole("link", { name: /instagram/i });
     expect(
@@ -203,6 +205,77 @@ describe("Rudra portfolio & studio workflows", () => {
     await waitFor(() => {
       expect(screen.getByText(/Panhala Fort Diorama/i)).toBeInTheDocument();
     });
+  }, 20000);
+
+  it("submits patron reviews as Pending from homepage & testimonials and publishes after Admin approval", async () => {
+    await renderRoute("/");
+
+    fireEvent.click(await screen.findByRole("button", { name: /Write a review/i }));
+    const reviewDialog = await screen.findByRole("dialog");
+    expect(
+      within(reviewDialog).getByRole("heading", { name: /Share your review/i }),
+    ).toBeInTheDocument();
+
+    fireEvent.click(within(reviewDialog).getByRole("button", { name: /Rate 4 out of 5 stars/i }));
+    fireEvent.change(within(reviewDialog).getByLabelText(/Your name/i), {
+      target: { value: "Siddharth Bhosale" },
+    });
+    fireEvent.change(within(reviewDialog).getByLabelText(/Creation \/ Commission/i), {
+      target: { value: "Raigad Durbar Replica" },
+    });
+    fireEvent.change(within(reviewDialog).getByLabelText(/Your review/i), {
+      target: { value: "Superb Kolhapur artistry and balanced patina finish." },
+    });
+    fireEvent.click(within(reviewDialog).getByRole("button", { name: /Submit review/i }));
+
+    expect(
+      await within(reviewDialog).findByText(/Thank you for sharing your review\./i),
+    ).toBeInTheDocument();
+    expect(within(reviewDialog).getByText(/pending studio approval/i)).toBeInTheDocument();
+
+    fireEvent.click(within(reviewDialog).getByRole("button", { name: /^Close$/i }));
+    expect(screen.queryByText(/Siddharth Bhosale/i)).not.toBeInTheDocument();
+
+    cleanup();
+    await renderRoute("/testimonials");
+    expect(await screen.findByRole("button", { name: /Write a review/i })).toBeInTheDocument();
+    expect(screen.queryByText(/Siddharth Bhosale/i)).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: /Write a review/i }));
+    expect(await screen.findByRole("heading", { name: /Share your review/i })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /Close review modal/i }));
+
+    cleanup();
+    await renderRoute("/admin/login");
+    fireEvent.click(await screen.findByRole("button", { name: /Auto-fill demo credentials/i }));
+    fireEvent.click(screen.getByRole("button", { name: /Sign in/i }));
+
+    expect(await screen.findByText(/1 pending approval/i)).toBeInTheDocument();
+    const adminTestimonialsLinks = screen.getAllByRole("link", { name: /^Testimonials/i });
+    const firstTestimonialsLink = adminTestimonialsLinks[0];
+    if (!firstTestimonialsLink) {
+      throw new Error("Expected Testimonials navigation link in admin sidebar");
+    }
+    fireEvent.click(firstTestimonialsLink);
+
+    const patronHeading = await screen.findByText(/Siddharth Bhosale/i);
+    const reviewRow = patronHeading.closest("article");
+    if (!reviewRow) {
+      throw new Error("Expected pending testimonial row in AdminTestimonials");
+    }
+    expect(within(reviewRow).getByText(/Pending/i)).toBeInTheDocument();
+    fireEvent.click(within(reviewRow).getByRole("button", { name: /^Approve$/i }));
+
+    await waitFor(() => {
+      expect(within(reviewRow).getByRole("button", { name: /^Unapprove$/i })).toBeInTheDocument();
+    });
+
+    cleanup();
+    await renderRoute("/");
+    expect(await screen.findByText(/Siddharth Bhosale/i)).toBeInTheDocument();
+    expect(
+      screen.getByText(/Superb Kolhapur artistry and balanced patina finish\./i),
+    ).toBeInTheDocument();
   }, 20000);
 
   it("ships 14 portfolio works, enforces 28 globally unique images, and migrates legacy store shapes", () => {

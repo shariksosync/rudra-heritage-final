@@ -95,6 +95,7 @@ function AdminSidebar({ active }) {
       <nav className="space-y-1 px-2">
         {ADMIN_SECTIONS.map(([to, label, icon]) => (
           <AdminLink key={to} to={to} active={active === to}><Icon name={icon} size={16} />{label}
+            {label === "Testimonials" && store.testimonials.filter((item) => !item.approved).length > 0 && <span className="ml-auto grid size-5 place-items-center rounded-full bg-antique-gold text-[10px] font-semibold tabular-nums text-charcoal">{store.testimonials.filter((item) => !item.approved).length}</span>}
             {label === "Inquiries" && store.inquiries.filter((inquiry) => inquiry.status === "New").length > 0 && <span className="ml-auto grid size-5 place-items-center rounded-full bg-primary text-[10px] font-semibold tabular-nums text-primary-foreground">{store.inquiries.filter((inquiry) => inquiry.status === "New").length}</span>}
           </AdminLink>
         ))}
@@ -156,6 +157,7 @@ function AdminDashboard() {
   const { store, navigate } = useRudra();
   const newInquiries = store.inquiries.filter((inquiry) => inquiry.status === "New").length;
   const approvedReviews = store.testimonials.filter((item) => item.approved).length;
+  const pendingReviews = store.testimonials.filter((item) => !item.approved).length;
   const signatureWorks = store.products.filter((item) => item.featured).length;
   const stats = [
     ["Portfolio works", store.products.length, "Across all disciplines", "box"],
@@ -163,7 +165,12 @@ function AdminDashboard() {
     ["Collections", store.categories.length, "Curated themes", "layers"],
     ["Gallery works", store.gallery.length, "Exhibition plates", "image"],
     ["New inquiries", newInquiries, "Awaiting studio response", "message"],
-    ["Approved stories", approvedReviews, "Collector reflections", "star"],
+    [
+      "Approved stories",
+      approvedReviews,
+      pendingReviews > 0 ? `${pendingReviews} pending approval` : "Collector reflections",
+      "star",
+    ],
   ];
 
   const inquiryCounts = INQUIRY_STATUSES.map((status) => ({

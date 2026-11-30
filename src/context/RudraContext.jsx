@@ -17,6 +17,7 @@ export function RudraProvider({ children }) {
   const [lightboxItem, setLightboxItem] = useState(null);
   const [inquiryOpen, setInquiryOpen] = useState(false);
   const [inquirySubject, setInquirySubject] = useState("Custom heritage commission");
+  const [reviewOpen, setReviewOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [toast, setToast] = useState(null);
@@ -87,6 +88,7 @@ export function RudraProvider({ children }) {
       setQuickProduct(null);
       setLightboxItem(null);
       setInquiryOpen(false);
+      setReviewOpen(false);
       if (typeof window !== "undefined") window.scrollTo({ top: 0, behavior: "smooth" });
     },
     [routerNavigate],
@@ -101,7 +103,18 @@ export function RudraProvider({ children }) {
     setQuickProduct(null);
     setLightboxItem(null);
     setMobileMenuOpen(false);
+    setSearchOpen(false);
+    setReviewOpen(false);
     setInquiryOpen(true);
+  }, []);
+
+  const openReview = useCallback(() => {
+    setQuickProduct(null);
+    setLightboxItem(null);
+    setMobileMenuOpen(false);
+    setSearchOpen(false);
+    setInquiryOpen(false);
+    setReviewOpen(true);
   }, []);
 
   const addInquiry = useCallback(
@@ -119,6 +132,28 @@ export function RudraProvider({ children }) {
       updateStore((current) => ({ ...current, inquiries: [inquiry, ...current.inquiries] }));
       showToast("Enquiry received — our Kolhapur studio will respond soon.");
       return inquiry;
+    },
+    [updateStore, showToast],
+  );
+
+  const addTestimonial = useCallback(
+    (fields) => {
+      const parsedRating = Number(fields.rating);
+      const cleanRating = Number.isFinite(parsedRating)
+        ? Math.min(5, Math.max(1, Math.round(parsedRating)))
+        : 5;
+      const review = {
+        id: `review-${Date.now()}`,
+        name: String(fields.name || "").trim(),
+        product: String(fields.product || "").trim() || "Custom Heritage Creation",
+        rating: cleanRating,
+        approved: false,
+        text: String(fields.text || "").trim(),
+        date: new Date().toISOString().slice(0, 10),
+      };
+      updateStore((current) => ({ ...current, testimonials: [review, ...current.testimonials] }));
+      showToast("Review submitted — pending studio approval.");
+      return review;
     },
     [updateStore, showToast],
   );
@@ -144,12 +179,16 @@ export function RudraProvider({ children }) {
       inquirySubject,
       setInquirySubject,
       openInquiry,
+      reviewOpen,
+      setReviewOpen,
+      openReview,
       searchOpen,
       setSearchOpen,
       mobileMenuOpen,
       setMobileMenuOpen,
       navigate,
       addInquiry,
+      addTestimonial,
     }),
     [
       path,
@@ -165,10 +204,13 @@ export function RudraProvider({ children }) {
       inquiryOpen,
       inquirySubject,
       openInquiry,
+      reviewOpen,
+      openReview,
       searchOpen,
       mobileMenuOpen,
       navigate,
       addInquiry,
+      addTestimonial,
     ],
   );
 

@@ -411,16 +411,20 @@ function CustomOrderSection() {
 }
 
 function TestimonialsSection({ compact = false }) {
-  const { store } = useRudra();
+  const { store, openReview } = useRudra();
   const reviews = store.testimonials.filter((item) => item.approved);
+  const visibleReviews = compact ? reviews.slice(0, 3) : reviews;
   return (
     <section className="mx-auto max-w-[1440px] px-4 py-14 sm:px-7 sm:py-20 lg:px-10">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <SectionHeading eyebrow="In their spaces & institutions" title="Patron & collector reflections" copy="Thoughtful works, sculpted to be passed on and remembered." />
-        {compact && <InternalLink to="/testimonials" className="mb-10 inline-flex items-center gap-2 text-sm font-semibold text-primary transition-colors hover:text-antique-gold">View all testimonials <Icon name="arrow" size={16} /></InternalLink>}
+        <div className="mb-10 flex flex-wrap items-center gap-4">
+          <Button variant="outline" size="small" onClick={openReview}><Icon name="star" size={14} /> Write a review</Button>
+          {compact && <InternalLink to="/testimonials" className="inline-flex items-center gap-2 text-sm font-semibold text-primary transition-colors hover:text-antique-gold">View all testimonials <Icon name="arrow" size={16} /></InternalLink>}
+        </div>
       </div>
       <div className="grid gap-6 md:grid-cols-3">
-        {reviews.map((review) => (
+        {visibleReviews.map((review) => (
           <figure key={review.id} className="heritage-card relative flex flex-col justify-between border border-border/80 border-t-2 border-t-antique-gold bg-card p-6 shadow-product sm:p-7">
             <div>
               <div className="flex items-center justify-between gap-2">
@@ -432,7 +436,7 @@ function TestimonialsSection({ compact = false }) {
             <figcaption className="mt-6 border-t border-border/70 pt-4 text-xs font-semibold uppercase tracking-[0.12em] text-foreground">{review.name}<span className="mt-1 block font-normal normal-case tracking-normal text-muted-foreground">{review.product}</span></figcaption>
           </figure>
         ))}
-        {reviews.length === 0 && <p className="text-sm text-muted-foreground">Patron reflections will be shared here soon.</p>}
+        {visibleReviews.length === 0 && <p className="text-sm text-muted-foreground">Patron reflections will be shared here soon.</p>}
       </div>
     </section>
   );
@@ -955,6 +959,171 @@ function InquiryModal() {
   return <div className="fixed inset-0 z-[70] flex items-center justify-center bg-charcoal/75 p-4 backdrop-blur-xs" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setInquiryOpen(false); }}><section role="dialog" aria-modal="true" aria-labelledby="custom-inquiry-title" className="animate-modal-in relative max-h-[90vh] w-full max-w-2xl overflow-auto border border-antique-gold/40 bg-background p-5 shadow-heritage sm:p-8"><button type="button" aria-label="Close custom inquiry" onClick={() => setInquiryOpen(false)} className="absolute right-3 top-3 grid size-10 place-items-center text-muted-foreground transition-colors hover:text-primary"><Icon name="close" /></button><p className="text-xs font-semibold uppercase tracking-[0.14em] text-primary">Atelier Commission & Enquiry</p><h2 id="custom-inquiry-title" className="mb-6 mt-2 font-display text-2xl">Tell us about your vision</h2><InquiryForm key={inquirySubject} subject={inquirySubject} onClose={() => setInquiryOpen(false)} /></section></div>;
 }
 
+function ReviewModal() {
+  const { reviewOpen, setReviewOpen, addTestimonial, store } = useRudra();
+  const [rating, setRating] = useState(5);
+  const [sent, setSent] = useState(false);
+
+  useEffect(() => {
+    if (!reviewOpen) {
+      setSent(false);
+      setRating(5);
+      return;
+    }
+    function onKeyDown(event) {
+      if (event.key === "Escape") setReviewOpen(false);
+    }
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [reviewOpen, setReviewOpen]);
+
+  if (!reviewOpen) return null;
+
+  function submit(event) {
+    event.preventDefault();
+    const fields = Object.fromEntries(new FormData(event.currentTarget).entries());
+    if (!String(fields.name || "").trim() || !String(fields.text || "").trim()) return;
+    addTestimonial({
+      name: fields.name,
+      product: fields.product,
+      rating,
+      text: fields.text,
+    });
+    setSent(true);
+    event.currentTarget.reset();
+  }
+
+  return (
+    <div
+      className="fixed inset-0 z-[70] flex items-center justify-center bg-charcoal/75 p-4 backdrop-blur-xs"
+      role="presentation"
+      onMouseDown={(event) => {
+        if (event.target === event.currentTarget) setReviewOpen(false);
+      }}
+    >
+      <section
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="review-modal-title"
+        className="animate-modal-in relative max-h-[90vh] w-full max-w-xl overflow-auto border border-antique-gold/40 bg-background p-5 shadow-heritage sm:p-8"
+      >
+        <button
+          type="button"
+          aria-label="Close review modal"
+          onClick={() => setReviewOpen(false)}
+          className="absolute right-3 top-3 grid size-10 place-items-center text-muted-foreground transition-colors hover:text-primary"
+        >
+          <Icon name="close" />
+        </button>
+        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-primary">Patron Reflections</p>
+        <h2 id="review-modal-title" className="mb-6 mt-2 font-display text-2xl">
+          Share your review
+        </h2>
+        {sent ? (
+          <div role="status" className="border border-antique-gold bg-sand/50 p-6">
+            <p className="font-display text-2xl">Thank you for sharing your review.</p>
+            <p className="mt-2 text-sm leading-6 text-muted-foreground">
+              Your reflection has been submitted and is pending studio approval before appearing publicly.
+            </p>
+            <div className="mt-5 flex flex-wrap gap-2">
+              <Button
+                variant="outline"
+                onClick={() => {
+                  setSent(false);
+                  setRating(5);
+                }}
+              >
+                Write another review
+              </Button>
+              <Button variant="ghost" onClick={() => setReviewOpen(false)}>
+                Close
+              </Button>
+            </div>
+          </div>
+        ) : (
+          <form onSubmit={submit} className="grid gap-4">
+            <div className="text-xs font-semibold">
+              <span className="block">Your rating</span>
+              <div className="mt-2 flex flex-wrap items-center gap-1.5" role="group" aria-label="Rating">
+                {[1, 2, 3, 4, 5].map((star) => (
+                  <button
+                    key={star}
+                    type="button"
+                    aria-label={`Rate ${star} out of 5 stars`}
+                    aria-pressed={rating === star}
+                    onClick={() => setRating(star)}
+                    className={`grid size-9 place-items-center border transition-colors ${
+                      star <= rating
+                        ? "border-antique-gold bg-antique-gold/15 text-antique-gold"
+                        : "border-border bg-background text-muted-foreground hover:border-antique-gold/60"
+                    }`}
+                  >
+                    <svg
+                      aria-hidden="true"
+                      width="18"
+                      height="18"
+                      viewBox="0 0 24 24"
+                      fill={star <= rating ? "currentColor" : "none"}
+                      stroke="currentColor"
+                      strokeWidth="1.7"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
+                      <path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9L12 3Z" />
+                    </svg>
+                  </button>
+                ))}
+                <span className="ml-2 text-xs font-normal text-muted-foreground">
+                  {rating} out of 5 stars
+                </span>
+              </div>
+            </div>
+            <label className="text-xs font-semibold">
+              Your name
+              <input
+                required
+                name="name"
+                autoComplete="name"
+                placeholder="e.g., Ananya Deshmukh"
+                className="mt-1.5 min-h-11 w-full border border-input bg-background px-3 text-sm font-normal"
+              />
+            </label>
+            <label className="text-xs font-semibold">
+              Creation / Commission (optional)
+              <input
+                name="product"
+                list="review-work-suggestions"
+                placeholder="e.g., Chhatrapati Shivaji Maharaj Royal Bronze Statue"
+                className="mt-1.5 min-h-11 w-full border border-input bg-background px-3 text-sm font-normal"
+              />
+              <datalist id="review-work-suggestions">
+                {store.products.map((item) => (
+                  <option key={item.id} value={item.name} />
+                ))}
+              </datalist>
+            </label>
+            <label className="text-xs font-semibold">
+              Your review
+              <textarea
+                required
+                name="text"
+                rows="4"
+                placeholder="Share your thoughts on our craftsmanship, finishes, and commission experience."
+                className="mt-1.5 w-full border border-input bg-background px-3 py-3 text-sm font-normal"
+              />
+            </label>
+            <div>
+              <Button type="submit">
+                Submit review <Icon name="arrow" size={16} />
+              </Button>
+            </div>
+          </form>
+        )}
+      </section>
+    </div>
+  );
+}
+
 function FloatingContactDock() {
   const { store } = useRudra();
   const { phoneRaw, instagramUrl, whatsappUrl, telUrl } = buildContactLinks(store.settings);
@@ -1035,7 +1204,7 @@ function StorefrontPage() {
   else if (workId) page = <WorkDetailPage key={workId} product={store.products.find((item) => item.id === workId)} />;
   else page = <EmptyState title="We couldn't find that page" actionLabel="Return home" action={() => navigate("/")} secondaryTo="/portfolio" secondaryLabel="Explore portfolio" />;
 
-  return <><StoreHeader /><div className="min-h-[40vh]">{page}</div><StoreFooter /><FloatingContactDock /><ToastBanner /><GalleryLightbox /><QuickViewModal /><InquiryModal /></>;
+  return <><StoreHeader /><div className="min-h-[40vh]">{page}</div><StoreFooter /><FloatingContactDock /><ToastBanner /><GalleryLightbox /><QuickViewModal /><InquiryModal /><ReviewModal /></>;
 }
 
 export function RudraApp() {
