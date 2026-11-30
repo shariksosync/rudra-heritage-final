@@ -9,6 +9,16 @@ declare module "@/components/StoreUI.jsx" {
     size?: number;
     showScore?: boolean;
   }): import("react").JSX.Element;
+  export function Reveal(props: {
+    children: import("react").ReactNode;
+    delay?: number;
+    className?: string;
+  }): import("react").JSX.Element;
+  export function InView(props: {
+    children: import("react").ReactNode;
+    delay?: number;
+    className?: string;
+  }): import("react").JSX.Element;
 }
 
 declare module "@/context/RudraContext.jsx" {

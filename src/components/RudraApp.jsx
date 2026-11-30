@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AdminArea } from "@/components/AdminArea.jsx";
-import { Button, Icon, StarRating, StoreImage } from "@/components/StoreUI.jsx";
+import { Button, Icon, InView, Reveal, StarRating, StoreImage } from "@/components/StoreUI.jsx";
 import { useRudra } from "@/context/RudraContext.jsx";
 import { RUDRA_IMAGES } from "@/data/mock-data.js";
 
@@ -128,7 +128,15 @@ function StoreHeader() {
     openInquiry,
   } = useRudra();
   const [query, setQuery] = useState("");
+  const [scrolled, setScrolled] = useState(false);
   const quickSearches = ["Frame", "Shivaji", "Sword", "Fort", "Mural"];
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 20);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   function submitSearch(event) {
     event.preventDefault();
@@ -147,7 +155,13 @@ function StoreHeader() {
           ◆
         </span>
       </div>
-      <header className="sticky top-0 z-40 border-b border-primary/10 bg-background/88 shadow-[0_6px_28px_rgba(14,14,16,0.06)] backdrop-blur-xl transition-all duration-300">
+      <header
+        className={`sticky top-0 z-40 border-b backdrop-blur-xl transition-all duration-300 ${
+          scrolled
+            ? "border-primary/15 bg-background/95 shadow-[0_12px_36px_rgba(14,14,16,0.12)]"
+            : "border-primary/10 bg-background/88 shadow-[0_6px_28px_rgba(14,14,16,0.06)]"
+        }`}
+      >
         <div className="mx-auto flex min-h-[82px] max-w-[1440px] items-center justify-between gap-3 px-4 sm:px-7 lg:px-10">
           <InternalLink
             to="/"
@@ -288,7 +302,7 @@ function WorkCard({ product }) {
   const category = store.categories.find((item) => item.id === product.category);
 
   return (
-    <article className="glass-card heritage-card group flex min-w-0 flex-col rounded-2xl p-3 shadow-product sm:p-4">
+    <article className="glass-card heritage-card group flex h-full min-w-0 flex-col rounded-2xl p-3 shadow-product sm:p-4">
       <div className="image-lift relative aspect-square overflow-hidden rounded-xl bg-sand/35">
         <button
           type="button"
@@ -371,8 +385,10 @@ function WorksGrid({ products, emptyMessage = "No creations match these filters.
     );
   return (
     <div className="grid grid-cols-2 gap-x-4 gap-y-6 sm:gap-x-6 sm:gap-y-8 md:grid-cols-3 xl:grid-cols-4">
-      {products.map((product) => (
-        <WorkCard key={product.id} product={product} />
+      {products.map((product, index) => (
+        <InView key={product.id} delay={(index % 4) * 70} className="h-full">
+          <WorkCard product={product} />
+        </InView>
       ))}
     </div>
   );
@@ -386,18 +402,24 @@ function ProvenanceStrip() {
     ["layers", "Bespoke Commissions", "Tailored scales for any interior"],
   ];
   return (
-    <section aria-label="Atelier standards" className="border-b border-border bg-white/90">
+    <section
+      id="provenance"
+      aria-label="Atelier standards"
+      className="border-b border-border bg-white/90"
+    >
       <div className="mx-auto grid max-w-[1440px] divide-y divide-border/70 sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x">
-        {pillars.map(([icon, title, subtitle]) => (
-          <div key={title} className="flex items-center gap-4 px-4 py-4 sm:px-7 lg:py-5">
-            <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-primary text-primary-foreground shadow-sm">
-              <Icon name={icon} size={18} />
-            </span>
-            <div className="min-w-0">
-              <p className="font-display text-base font-bold text-foreground">{title}</p>
-              <p className="mt-0.5 truncate text-xs text-muted-foreground">{subtitle}</p>
+        {pillars.map(([icon, title, subtitle], index) => (
+          <InView key={title} delay={index * 60}>
+            <div className="flex items-center gap-4 px-4 py-4 sm:px-7 lg:py-5">
+              <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-primary text-primary-foreground shadow-sm">
+                <Icon name={icon} size={18} />
+              </span>
+              <div className="min-w-0">
+                <p className="font-display text-base font-bold text-foreground">{title}</p>
+                <p className="mt-0.5 truncate text-xs text-muted-foreground">{subtitle}</p>
+              </div>
             </div>
-          </div>
+          </InView>
         ))}
       </div>
     </section>
@@ -409,22 +431,24 @@ function CollectionsSection({ compact = false }) {
   const categories = [...store.categories].sort((a, b) => Number(a.order) - Number(b.order));
   return (
     <section className="mx-auto max-w-[1440px] px-4 py-16 sm:px-7 sm:py-24 lg:px-10">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <SectionHeading
-          eyebrow="Explore the atelier"
-          title="Collections Shaped by"
-          accent="History"
-          copy="Discover sculptural tributes, handcrafted wall frames, historical replicas, and royal commissions crafted for refined interiors."
-        />
-        {compact && (
-          <InternalLink
-            to="/collections"
-            className="mb-10 inline-flex items-center gap-2 rounded-full border border-primary/25 bg-white px-4 py-2 text-xs font-semibold text-primary shadow-xs transition-all hover:bg-primary hover:text-primary-foreground"
-          >
-            View all collections <Icon name="arrow" size={14} />
-          </InternalLink>
-        )}
-      </div>
+      <InView>
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <SectionHeading
+            eyebrow="Explore the atelier"
+            title="Collections Shaped by"
+            accent="History"
+            copy="Discover sculptural tributes, handcrafted wall frames, historical replicas, and royal commissions crafted for refined interiors."
+          />
+          {compact && (
+            <InternalLink
+              to="/collections"
+              className="mb-10 inline-flex items-center gap-2 rounded-full border border-primary/25 bg-white px-4 py-2 text-xs font-semibold text-primary shadow-xs transition-all hover:bg-primary hover:text-primary-foreground"
+            >
+              View all collections <Icon name="arrow" size={14} />
+            </InternalLink>
+          )}
+        </div>
+      </InView>
       <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
         {categories.map((category, index) => {
           const count = store.products.filter((item) => item.category === category.id).length;
@@ -446,58 +470,63 @@ function CollectionsSection({ compact = false }) {
               ? "border border-antique-gold/40 bg-charcoal/70 text-primary-foreground backdrop-blur-md"
               : "border border-primary/15 bg-sand/70 text-foreground";
           return (
-            <button
+            <InView
               key={category.id}
-              type="button"
-              onClick={() => navigate(`/portfolio?category=${encodeURIComponent(category.id)}`)}
-              className={`heritage-card group relative flex min-h-[260px] flex-col justify-between overflow-hidden rounded-3xl p-6 text-left sm:min-h-[290px] sm:p-7 ${featured ? "lg:col-span-2 lg:row-span-2 lg:min-h-[596px]" : ""} ${surfaceClass}`}
+              delay={(index % 3) * 80}
+              className={featured ? "lg:col-span-2 lg:row-span-2" : ""}
             >
-              {category.image && (
-                <>
-                  <StoreImage
-                    src={category.image}
-                    alt={category.name}
-                    loading="lazy"
-                    className="absolute inset-0 size-full object-cover transition-transform duration-700 group-hover:scale-105"
-                  />
-                  <span className="absolute inset-0 bg-gradient-to-t from-charcoal/95 via-charcoal/60 to-charcoal/20" />
-                </>
-              )}
-              <span className="relative z-10 flex w-full items-center justify-between gap-3">
-                <span
-                  className={`grid size-11 place-items-center rounded-xl border border-antique-gold/45 ${category.image || featured || darkTone ? "bg-charcoal/55 text-antique-gold backdrop-blur-md" : "bg-primary/10 text-primary"}`}
-                >
-                  <Icon name={category.icon || "award"} size={19} />
+              <button
+                type="button"
+                onClick={() => navigate(`/portfolio?category=${encodeURIComponent(category.id)}`)}
+                className={`heritage-card group relative flex h-full w-full min-h-[260px] flex-col justify-between overflow-hidden rounded-3xl p-6 text-left sm:min-h-[290px] sm:p-7 ${featured ? "lg:min-h-[596px]" : ""} ${surfaceClass}`}
+              >
+                {category.image && (
+                  <>
+                    <StoreImage
+                      src={category.image}
+                      alt={category.name}
+                      loading="lazy"
+                      className="absolute inset-0 size-full object-cover transition-transform duration-700 group-hover:scale-105"
+                    />
+                    <span className="absolute inset-0 bg-gradient-to-t from-charcoal/95 via-charcoal/60 to-charcoal/20" />
+                  </>
+                )}
+                <span className="relative z-10 flex w-full items-center justify-between gap-3">
+                  <span
+                    className={`grid size-11 place-items-center rounded-xl border border-antique-gold/45 ${category.image || featured || darkTone ? "bg-charcoal/55 text-antique-gold backdrop-blur-md" : "bg-primary/10 text-primary"}`}
+                  >
+                    <Icon name={category.icon || "award"} size={19} />
+                  </span>
+                  <span
+                    className={`rounded-full px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] ${pillClass}`}
+                  >
+                    {count > 0 ? `${count} ${count === 1 ? "Work" : "Works"}` : "Curated"}
+                  </span>
                 </span>
-                <span
-                  className={`rounded-full px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] ${pillClass}`}
-                >
-                  {count > 0 ? `${count} ${count === 1 ? "Work" : "Works"}` : "Curated"}
+                <span className="relative z-10 mt-8 block">
+                  <span
+                    className={`mb-2 block text-[10px] font-semibold uppercase tracking-[0.2em] ${eyebrowClass}`}
+                  >
+                    Collection {String(index + 1).padStart(2, "0")}
+                  </span>
+                  <span
+                    className={`block max-w-md font-display font-bold leading-tight ${featured ? "text-3xl sm:text-4xl" : "text-2xl sm:text-[26px]"}`}
+                  >
+                    {category.name}
+                  </span>
+                  <span
+                    className={`mt-2.5 block max-w-md text-xs leading-6 sm:text-[13px] ${copyClass}`}
+                  >
+                    {category.description}
+                  </span>
+                  <span
+                    className={`mt-5 inline-flex items-center gap-2 text-xs font-semibold transition-transform duration-300 group-hover:translate-x-1 ${eyebrowClass}`}
+                  >
+                    Explore collection <Icon name="arrow" size={14} />
+                  </span>
                 </span>
-              </span>
-              <span className="relative z-10 mt-8 block">
-                <span
-                  className={`mb-2 block text-[10px] font-semibold uppercase tracking-[0.2em] ${eyebrowClass}`}
-                >
-                  Collection {String(index + 1).padStart(2, "0")}
-                </span>
-                <span
-                  className={`block max-w-md font-display font-bold leading-tight ${featured ? "text-3xl sm:text-4xl" : "text-2xl sm:text-[26px]"}`}
-                >
-                  {category.name}
-                </span>
-                <span
-                  className={`mt-2.5 block max-w-md text-xs leading-6 sm:text-[13px] ${copyClass}`}
-                >
-                  {category.description}
-                </span>
-                <span
-                  className={`mt-5 inline-flex items-center gap-2 text-xs font-semibold transition-transform duration-300 group-hover:translate-x-1 ${eyebrowClass}`}
-                >
-                  Explore collection <Icon name="arrow" size={14} />
-                </span>
-              </span>
-            </button>
+              </button>
+            </InView>
           );
         })}
       </div>
@@ -510,64 +539,70 @@ function StorySection({ compact = false }) {
   return (
     <section className="bg-gallery-glow border-y border-border/70">
       <div className="mx-auto grid max-w-[1440px] items-center gap-10 px-4 py-16 sm:px-7 sm:py-24 lg:grid-cols-[1.02fr_0.98fr] lg:gap-16 lg:px-10">
-        <div className="relative min-h-[340px] overflow-hidden rounded-3xl border border-primary/15 shadow-heritage sm:min-h-[480px]">
-          <StoreImage
-            src={RUDRA_IMAGES.artisanCraft}
-            alt="An artisan finishing a handcrafted Maratha sculpture"
-            loading="lazy"
-            className="absolute inset-0 size-full object-cover"
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-charcoal/90 via-charcoal/20 to-transparent" />
-          <div className="absolute inset-x-4 bottom-4 flex items-end justify-between rounded-2xl border border-antique-gold/30 bg-charcoal/75 p-4 text-primary-foreground backdrop-blur-md sm:inset-x-6 sm:bottom-6 sm:p-5">
-            <div>
-              <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-antique-gold">
-                Kolhapur Atelier
-              </p>
-              <span className="mt-1 block font-display text-xl font-bold sm:text-2xl">
-                Led by {store.settings.owner}
+        <InView>
+          <div className="relative min-h-[340px] overflow-hidden rounded-3xl border border-primary/15 shadow-heritage sm:min-h-[480px]">
+            <StoreImage
+              src={RUDRA_IMAGES.artisanCraft}
+              alt="An artisan finishing a handcrafted Maratha sculpture"
+              loading="lazy"
+              className="absolute inset-0 size-full object-cover"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-charcoal/90 via-charcoal/20 to-transparent" />
+            <div className="absolute inset-x-4 bottom-4 flex items-end justify-between rounded-2xl border border-antique-gold/30 bg-charcoal/75 p-4 text-primary-foreground backdrop-blur-md sm:inset-x-6 sm:bottom-6 sm:p-5">
+              <div>
+                <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-antique-gold">
+                  Kolhapur Atelier
+                </p>
+                <span className="mt-1 block font-display text-xl font-bold sm:text-2xl">
+                  Led by {store.settings.owner}
+                </span>
+              </div>
+              <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-primary text-primary-foreground">
+                <Icon name="spark" size={19} />
               </span>
             </div>
-            <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-primary text-primary-foreground">
-              <Icon name="spark" size={19} />
-            </span>
           </div>
-        </div>
-        <div className="max-w-xl">
-          <SectionHeading
-            eyebrow="A living tradition"
-            title={store.homepage.storyHeading}
-            copy={store.homepage.storyText}
-            divider
-          />
-          <p className="rounded-r-xl border-l-2 border-primary bg-white/75 px-5 py-4 text-sm leading-7 text-muted-foreground shadow-xs">
-            Each piece begins with historical research and reverence, shaped through patient
-            artistry and hand-applied patina finishes in Kolhapur, Maharashtra.
-          </p>
-          <div className="mt-7 grid grid-cols-3 gap-4 border-y border-border/80 py-5">
-            <div>
-              <p className="font-display text-2xl font-bold text-primary sm:text-3xl">100%</p>
-              <p className="mt-1 text-[11px] text-muted-foreground">Hand-finished detail</p>
+        </InView>
+        <InView delay={90}>
+          <div className="max-w-xl">
+            <SectionHeading
+              eyebrow="A living tradition"
+              title={store.homepage.storyHeading}
+              copy={store.homepage.storyText}
+              divider
+            />
+            <p className="rounded-r-xl border-l-2 border-primary bg-white/75 px-5 py-4 text-sm leading-7 text-muted-foreground shadow-xs">
+              Each piece begins with historical research and reverence, shaped through patient
+              artistry and hand-applied patina finishes in Kolhapur, Maharashtra.
+            </p>
+            <div className="mt-7 grid grid-cols-3 gap-4 border-y border-border/80 py-5">
+              <div>
+                <p className="font-display text-2xl font-bold text-primary sm:text-3xl">100%</p>
+                <p className="mt-1 text-[11px] text-muted-foreground">Hand-finished detail</p>
+              </div>
+              <div>
+                <p className="font-display text-2xl font-bold text-primary sm:text-3xl">Custom</p>
+                <p className="mt-1 text-[11px] text-muted-foreground">Scale & patina options</p>
+              </div>
+              <div>
+                <p className="font-display text-2xl font-bold text-primary sm:text-3xl">
+                  Pan-India
+                </p>
+                <p className="mt-1 text-[11px] text-muted-foreground">Atelier coordination</p>
+              </div>
             </div>
-            <div>
-              <p className="font-display text-2xl font-bold text-primary sm:text-3xl">Custom</p>
-              <p className="mt-1 text-[11px] text-muted-foreground">Scale & patina options</p>
-            </div>
-            <div>
-              <p className="font-display text-2xl font-bold text-primary sm:text-3xl">Pan-India</p>
-              <p className="mt-1 text-[11px] text-muted-foreground">Atelier coordination</p>
-            </div>
+            {!compact && (
+              <Button onClick={() => navigate("/about")} className="mt-7">
+                Our story <Icon name="arrow" size={16} />
+              </Button>
+            )}
+            {compact && (
+              <Button variant="outline" onClick={() => navigate("/about")} className="mt-7">
+                Discover our craft <Icon name="arrow" size={16} />
+              </Button>
+            )}
           </div>
-          {!compact && (
-            <Button onClick={() => navigate("/about")} className="mt-7">
-              Our story <Icon name="arrow" size={16} />
-            </Button>
-          )}
-          {compact && (
-            <Button variant="outline" onClick={() => navigate("/about")} className="mt-7">
-              Discover our craft <Icon name="arrow" size={16} />
-            </Button>
-          )}
-        </div>
+        </InView>
       </div>
     </section>
   );
@@ -577,35 +612,36 @@ function CraftsmanshipSection() {
   const { store } = useRudra();
   return (
     <section className="mx-auto max-w-[1440px] px-4 py-16 sm:px-7 sm:py-24 lg:px-10">
-      <SectionHeading
-        eyebrow="Why Rudra Arts"
-        title="Details Shaped by"
-        accent="Discipline"
-        copy="From initial sculpting to final bronze patination, every creation is treated as a tribute worth keeping."
-        align="center"
-        divider
-      />
+      <InView>
+        <SectionHeading
+          eyebrow="Why Rudra Arts"
+          title="Details Shaped by"
+          accent="Discipline"
+          copy="From initial sculpting to final bronze patination, every creation is treated as a tribute worth keeping."
+          align="center"
+          divider
+        />
+      </InView>
       <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
         {store.homepage.craftFeatures.map((feature, index) => (
-          <div
-            key={`${feature}-${index}`}
-            className="glass-card heritage-card relative rounded-2xl p-6 shadow-product sm:p-7"
-          >
-            <div className="flex items-center justify-between">
-              <span className="font-display text-2xl font-bold text-antique-gold">
-                {String(index + 1).padStart(2, "0")}
-              </span>
-              <span className="grid size-11 place-items-center rounded-xl bg-primary text-primary-foreground shadow-sm">
-                <Icon name="spark" size={17} />
-              </span>
+          <InView key={`${feature}-${index}`} delay={index * 70} className="h-full">
+            <div className="glass-card heritage-card relative h-full rounded-2xl p-6 shadow-product sm:p-7">
+              <div className="flex items-center justify-between">
+                <span className="font-display text-2xl font-bold text-antique-gold">
+                  {String(index + 1).padStart(2, "0")}
+                </span>
+                <span className="grid size-11 place-items-center rounded-xl bg-primary text-primary-foreground shadow-sm">
+                  <Icon name="spark" size={17} />
+                </span>
+              </div>
+              <h3 className="mt-6 font-display text-xl font-bold leading-snug text-foreground">
+                {feature}
+              </h3>
+              <p className="mt-2.5 text-sm leading-6 text-muted-foreground">
+                {CRAFT_DESCRIPTIONS[index % CRAFT_DESCRIPTIONS.length]}
+              </p>
             </div>
-            <h3 className="mt-6 font-display text-xl font-bold leading-snug text-foreground">
-              {feature}
-            </h3>
-            <p className="mt-2.5 text-sm leading-6 text-muted-foreground">
-              {CRAFT_DESCRIPTIONS[index % CRAFT_DESCRIPTIONS.length]}
-            </p>
-          </div>
+          </InView>
         ))}
       </div>
     </section>
@@ -618,51 +654,58 @@ function GallerySection({ compact = false }) {
   return (
     <section className="bg-charcoal text-primary-foreground">
       <div className="mx-auto max-w-[1440px] px-4 py-16 sm:px-7 sm:py-24 lg:px-10">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <SectionHeading
-            light
-            eyebrow="The gallery"
-            title="Atelier Archive &"
-            accent="Exhibition"
-            copy="Select any creation to examine craft techniques, finishes, and commission guidance."
-            divider
-          />
-          {compact && (
-            <InternalLink
-              to="/gallery"
-              className="mb-10 inline-flex items-center gap-2 rounded-full border border-antique-gold/40 bg-white/5 px-4 py-2 text-xs font-semibold text-antique-gold transition-all hover:bg-antique-gold hover:text-charcoal"
-            >
-              Enter the gallery <Icon name="arrow" size={14} />
-            </InternalLink>
-          )}
-        </div>
+        <InView>
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <SectionHeading
+              light
+              eyebrow="The gallery"
+              title="Atelier Archive &"
+              accent="Exhibition"
+              copy="Select any creation to examine craft techniques, finishes, and commission guidance."
+              divider
+            />
+            {compact && (
+              <InternalLink
+                to="/gallery"
+                className="mb-10 inline-flex items-center gap-2 rounded-full border border-antique-gold/40 bg-white/5 px-4 py-2 text-xs font-semibold text-antique-gold transition-all hover:bg-antique-gold hover:text-charcoal"
+              >
+                Enter the gallery <Icon name="arrow" size={14} />
+              </InternalLink>
+            )}
+          </div>
+        </InView>
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {entries.map((item, index) => (
-            <button
+            <InView
               key={item.id}
-              type="button"
-              onClick={() => setLightboxItem(item)}
-              aria-label={`Inspect ${item.title}`}
-              className={`group flex w-full overflow-hidden rounded-2xl border border-white/15 bg-charcoal p-2 transition-all duration-300 hover:-translate-y-1 hover:border-antique-gold/75 ${index === 0 && !compact ? "min-h-[260px] lg:col-span-2 lg:row-span-2 lg:min-h-[536px]" : "aspect-[4/3]"}`}
+              delay={(index % 3) * 75}
+              className={index === 0 && !compact ? "lg:col-span-2 lg:row-span-2" : ""}
             >
-              <span className="relative flex-1 overflow-hidden rounded-xl bg-charcoal">
-                {item.image ? (
-                  <StoreImage
-                    src={item.image}
-                    alt={item.title}
-                    loading="lazy"
-                    className="size-full object-cover transition-transform duration-700 group-hover:scale-105"
-                  />
-                ) : (
-                  <span className="flex size-full flex-col justify-between p-5 text-left text-primary-foreground">
-                    <span className="text-[10px] font-semibold uppercase tracking-[0.2em] text-antique-gold">
-                      Archive Folio · {String(index + 1).padStart(2, "0")}
+              <button
+                type="button"
+                onClick={() => setLightboxItem(item)}
+                aria-label={`Inspect ${item.title}`}
+                className={`group flex h-full w-full overflow-hidden rounded-2xl border border-white/15 bg-charcoal p-2 transition-all duration-300 hover:-translate-y-1 hover:border-antique-gold/75 ${index === 0 && !compact ? "min-h-[260px] lg:min-h-[536px]" : "aspect-[4/3]"}`}
+              >
+                <span className="relative flex-1 overflow-hidden rounded-xl bg-charcoal">
+                  {item.image ? (
+                    <StoreImage
+                      src={item.image}
+                      alt={item.title}
+                      loading="lazy"
+                      className="size-full object-cover transition-transform duration-700 group-hover:scale-105"
+                    />
+                  ) : (
+                    <span className="flex size-full flex-col justify-between p-5 text-left text-primary-foreground">
+                      <span className="text-[10px] font-semibold uppercase tracking-[0.2em] text-antique-gold">
+                        Archive Folio · {String(index + 1).padStart(2, "0")}
+                      </span>
+                      <span className="font-display text-2xl">{item.title}</span>
                     </span>
-                    <span className="font-display text-2xl">{item.title}</span>
-                  </span>
-                )}
-              </span>
-            </button>
+                  )}
+                </span>
+              </button>
+            </InView>
           ))}
         </div>
       </div>
@@ -674,45 +717,47 @@ function CustomOrderSection() {
   const { store, openInquiry, navigate } = useRudra();
   return (
     <section className="mx-auto max-w-[1440px] px-4 py-12 sm:px-7 lg:px-10">
-      <div className="bg-burgundy-royal relative overflow-hidden rounded-3xl px-6 py-12 text-primary-foreground shadow-heritage sm:px-12 sm:py-16">
-        <div
-          className="pointer-events-none absolute -right-16 -top-16 size-64 rounded-full bg-antique-gold/15 blur-3xl"
-          aria-hidden="true"
-        />
-        <div className="relative flex flex-col items-start justify-between gap-7 lg:flex-row lg:items-center">
-          <div className="max-w-2xl">
-            <p className="mb-3 flex items-center gap-2.5 text-xs font-semibold uppercase tracking-[0.2em] text-antique-gold">
-              <span className="h-px w-6 bg-antique-gold" aria-hidden="true" />
-              Made for your space
-            </p>
-            <h2 className="font-display text-3xl font-bold leading-tight sm:text-5xl">
-              Bring Your Heritage <span className="italic text-antique-gold">Vision to Life</span>
-            </h2>
-            <p className="mt-4 max-w-xl text-sm leading-7 text-white/85">
-              From handcrafted shadowbox wall frames to ceremonial statues and large-scale
-              architectural installations, our Kolhapur studio crafts heirloom works tailored to
-              your brief.
-            </p>
+      <InView>
+        <div className="bg-burgundy-royal relative overflow-hidden rounded-3xl px-6 py-12 text-primary-foreground shadow-heritage sm:px-12 sm:py-16">
+          <div
+            className="pointer-events-none absolute -right-16 -top-16 size-64 rounded-full bg-antique-gold/15 blur-3xl"
+            aria-hidden="true"
+          />
+          <div className="relative flex flex-col items-start justify-between gap-7 lg:flex-row lg:items-center">
+            <div className="max-w-2xl">
+              <p className="mb-3 flex items-center gap-2.5 text-xs font-semibold uppercase tracking-[0.2em] text-antique-gold">
+                <span className="h-px w-6 bg-antique-gold" aria-hidden="true" />
+                Made for your space
+              </p>
+              <h2 className="font-display text-3xl font-bold leading-tight sm:text-5xl">
+                Bring Your Heritage <span className="italic text-antique-gold">Vision to Life</span>
+              </h2>
+              <p className="mt-4 max-w-xl text-sm leading-7 text-white/85">
+                From handcrafted shadowbox wall frames to ceremonial statues and large-scale
+                architectural installations, our Kolhapur studio crafts heirloom works tailored to
+                your brief.
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-3">
+              <Button
+                variant="gold"
+                className="shrink-0 bg-white text-primary hover:bg-white/95"
+                onClick={() => openInquiry("Custom heritage commission")}
+              >
+                Request a custom commission <Icon name="arrow" size={16} />
+              </Button>
+              <Button
+                variant="outlineLight"
+                className="shrink-0"
+                onClick={() => navigate("/contact")}
+              >
+                Contact studio
+              </Button>
+            </div>
+            <span className="sr-only">{store.settings.businessName}</span>
           </div>
-          <div className="flex flex-wrap gap-3">
-            <Button
-              variant="gold"
-              className="shrink-0 bg-white text-primary hover:bg-white/95"
-              onClick={() => openInquiry("Custom heritage commission")}
-            >
-              Request a custom commission <Icon name="arrow" size={16} />
-            </Button>
-            <Button
-              variant="outlineLight"
-              className="shrink-0"
-              onClick={() => navigate("/contact")}
-            >
-              Contact studio
-            </Button>
-          </div>
-          <span className="sr-only">{store.settings.businessName}</span>
         </div>
-      </div>
+      </InView>
     </section>
   );
 }
@@ -723,52 +768,53 @@ function TestimonialsSection({ compact = false }) {
   const visibleReviews = compact ? reviews.slice(0, 3) : reviews;
   return (
     <section className="mx-auto max-w-[1440px] px-4 py-16 sm:px-7 sm:py-24 lg:px-10">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <SectionHeading
-          eyebrow="In their spaces & institutions"
-          title="Patron & Collector"
-          accent="Reflections"
-          copy="Thoughtful works, sculpted to be passed on and remembered."
-          divider
-        />
-        <div className="mb-10 flex flex-wrap items-center gap-3">
-          <Button variant="outline" size="small" onClick={openReview}>
-            <Icon name="star" size={14} filled className="text-[#C88A1A]" /> Write a review
-          </Button>
-          {compact && (
-            <InternalLink
-              to="/testimonials"
-              className="inline-flex items-center gap-2 rounded-full border border-primary/25 bg-white px-4 py-2 text-xs font-semibold text-primary shadow-xs transition-all hover:bg-primary hover:text-primary-foreground"
-            >
-              View all testimonials <Icon name="arrow" size={14} />
-            </InternalLink>
-          )}
+      <InView>
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <SectionHeading
+            eyebrow="In their spaces & institutions"
+            title="Patron & Collector"
+            accent="Reflections"
+            copy="Thoughtful works, sculpted to be passed on and remembered."
+            divider
+          />
+          <div className="mb-10 flex flex-wrap items-center gap-3">
+            <Button variant="outline" size="small" onClick={openReview}>
+              <Icon name="star" size={14} filled className="text-[#C88A1A]" /> Write a review
+            </Button>
+            {compact && (
+              <InternalLink
+                to="/testimonials"
+                className="inline-flex items-center gap-2 rounded-full border border-primary/25 bg-white px-4 py-2 text-xs font-semibold text-primary shadow-xs transition-all hover:bg-primary hover:text-primary-foreground"
+              >
+                View all testimonials <Icon name="arrow" size={14} />
+              </InternalLink>
+            )}
+          </div>
         </div>
-      </div>
+      </InView>
       <div className="grid gap-6 md:grid-cols-3">
-        {visibleReviews.map((review) => (
-          <figure
-            key={review.id}
-            className="glass-card heritage-card relative flex flex-col justify-between rounded-2xl border-t-2 border-t-antique-gold p-6 shadow-product sm:p-7"
-          >
-            <div>
-              <div className="flex items-center justify-between gap-2">
-                <StarRating rating={review.rating} size={15} />
-                <span className="rounded-full bg-primary/10 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-primary">
-                  Verified Patron
-                </span>
+        {visibleReviews.map((review, index) => (
+          <InView key={review.id} delay={(index % 3) * 80} className="h-full">
+            <figure className="glass-card heritage-card relative flex h-full flex-col justify-between rounded-2xl border-t-2 border-t-antique-gold p-6 shadow-product sm:p-7">
+              <div>
+                <div className="flex items-center justify-between gap-2">
+                  <StarRating rating={review.rating} size={15} />
+                  <span className="rounded-full bg-primary/10 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-primary">
+                    Verified Patron
+                  </span>
+                </div>
+                <blockquote className="mt-4 font-display text-xl leading-7 text-foreground">
+                  “{review.text}”
+                </blockquote>
               </div>
-              <blockquote className="mt-4 font-display text-xl leading-7 text-foreground">
-                “{review.text}”
-              </blockquote>
-            </div>
-            <figcaption className="mt-6 border-t border-border/70 pt-4 text-xs font-semibold uppercase tracking-[0.12em] text-foreground">
-              {review.name}
-              <span className="mt-1 block font-normal normal-case tracking-normal text-muted-foreground">
-                {review.product}
-              </span>
-            </figcaption>
-          </figure>
+              <figcaption className="mt-6 border-t border-border/70 pt-4 text-xs font-semibold uppercase tracking-[0.12em] text-foreground">
+                {review.name}
+                <span className="mt-1 block font-normal normal-case tracking-normal text-muted-foreground">
+                  {review.product}
+                </span>
+              </figcaption>
+            </figure>
+          </InView>
         ))}
         {visibleReviews.length === 0 && (
           <p className="text-sm text-muted-foreground">
@@ -799,54 +845,56 @@ function NewsletterSection() {
 
   return (
     <section className="mx-auto max-w-[1440px] px-4 py-12 sm:px-7 sm:py-16 lg:px-10">
-      <div className="glass-card relative grid items-center gap-8 overflow-hidden rounded-3xl p-6 shadow-product sm:p-10 lg:grid-cols-2 lg:gap-14 lg:p-14">
-        <div>
-          <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-primary">
-            <span className="h-px w-5 bg-antique-gold" aria-hidden="true" />
-            Notes from the atelier
-          </p>
-          <h2 className="mt-2.5 font-display text-3xl font-bold sm:text-4xl">
-            {store.homepage.newsletterHeading || "Studio Journal & Exhibition Notes"}
-          </h2>
-          <p className="mt-3 max-w-xl text-sm leading-7 text-muted-foreground">
-            {store.homepage.newsletterText ||
-              "Stay informed about upcoming works, historical monographs, and private studio commissions from Kolhapur."}
-          </p>
-        </div>
-        <div className="w-full">
-          <form noValidate className="flex flex-col gap-3 sm:flex-row" onSubmit={handleSubmit}>
-            <label className="sr-only" htmlFor="newsletter-email">
-              Email address
-            </label>
-            <input
-              required
-              type="email"
-              id="newsletter-email"
-              value={email}
-              onChange={(event) => {
-                setEmail(event.target.value);
-                if (error) setError("");
-              }}
-              placeholder="Your email address"
-              className="min-h-12 min-w-0 flex-1 rounded-full border border-input bg-background px-5 text-sm outline-none transition-colors focus:border-primary"
-              disabled={subscribed}
-            />
-            <Button type="submit" disabled={subscribed}>
-              {subscribed ? "You're on the list" : "Subscribe"}
-            </Button>
-          </form>
-          {error && (
-            <p role="alert" className="mt-2 px-2 text-xs text-destructive">
-              {error}
+      <InView>
+        <div className="glass-card relative grid items-center gap-8 overflow-hidden rounded-3xl p-6 shadow-product sm:p-10 lg:grid-cols-2 lg:gap-14 lg:p-14">
+          <div>
+            <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-primary">
+              <span className="h-px w-5 bg-antique-gold" aria-hidden="true" />
+              Notes from the atelier
             </p>
-          )}
-          {subscribed && (
-            <p role="status" className="mt-2 px-2 text-sm text-primary">
-              Thank you for subscribing. We’ll share updates from the atelier.
+            <h2 className="mt-2.5 font-display text-3xl font-bold sm:text-4xl">
+              {store.homepage.newsletterHeading || "Studio Journal & Exhibition Notes"}
+            </h2>
+            <p className="mt-3 max-w-xl text-sm leading-7 text-muted-foreground">
+              {store.homepage.newsletterText ||
+                "Stay informed about upcoming works, historical monographs, and private studio commissions from Kolhapur."}
             </p>
-          )}
+          </div>
+          <div className="w-full">
+            <form noValidate className="flex flex-col gap-3 sm:flex-row" onSubmit={handleSubmit}>
+              <label className="sr-only" htmlFor="newsletter-email">
+                Email address
+              </label>
+              <input
+                required
+                type="email"
+                id="newsletter-email"
+                value={email}
+                onChange={(event) => {
+                  setEmail(event.target.value);
+                  if (error) setError("");
+                }}
+                placeholder="Your email address"
+                className="min-h-12 min-w-0 flex-1 rounded-full border border-input bg-background px-5 text-sm outline-none transition-colors focus:border-primary"
+                disabled={subscribed}
+              />
+              <Button type="submit" disabled={subscribed}>
+                {subscribed ? "You're on the list" : "Subscribe"}
+              </Button>
+            </form>
+            {error && (
+              <p role="alert" className="mt-2 px-2 text-xs text-destructive">
+                {error}
+              </p>
+            )}
+            {subscribed && (
+              <p role="status" className="mt-2 px-2 text-sm text-primary">
+                Thank you for subscribing. We’ll share updates from the atelier.
+              </p>
+            )}
+          </div>
         </div>
-      </div>
+      </InView>
     </section>
   );
 }
@@ -874,22 +922,24 @@ function FramesSpotlightSection() {
         aria-hidden="true"
       />
       <div className="relative mx-auto max-w-[1440px] px-4 py-16 sm:px-7 sm:py-24 lg:px-10">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <SectionHeading
-            eyebrow="New gallery arrivals"
-            title="Handcrafted"
-            accent="Heritage Frames"
-            copy="Recessed teakwood weaponry shadowboxes, royal Jharokha brass-relief frames, and velvet ceremonial mounts finished in Kolhapur."
-            divider
-          />
-          <Button
-            variant="outline"
-            className="mb-10"
-            onClick={() => navigate("/portfolio?category=mural-frames")}
-          >
-            Explore handcrafted frames <Icon name="arrow" size={16} />
-          </Button>
-        </div>
+        <InView>
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <SectionHeading
+              eyebrow="New gallery arrivals"
+              title="Handcrafted"
+              accent="Heritage Frames"
+              copy="Recessed teakwood weaponry shadowboxes, royal Jharokha brass-relief frames, and velvet ceremonial mounts finished in Kolhapur."
+              divider
+            />
+            <Button
+              variant="outline"
+              className="mb-10"
+              onClick={() => navigate("/portfolio?category=mural-frames")}
+            >
+              Explore handcrafted frames <Icon name="arrow" size={16} />
+            </Button>
+          </div>
+        </InView>
         <WorksGrid products={frameWorks} />
       </div>
     </section>
@@ -925,7 +975,7 @@ function HomePage() {
         <div className="hero-top-scrim absolute inset-x-0 top-0 h-44" />
         <div className="hero-vignette absolute inset-0" />
         <div className="relative mx-auto flex min-h-[78vh] max-w-[1440px] items-center px-4 py-20 sm:px-7 lg:min-h-[88vh] lg:px-10">
-          <div className="animate-fade-up max-w-2xl py-8">
+          <Reveal className="max-w-2xl py-8">
             <p className="mb-5 flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.25em] text-antique-gold">
               <span className="h-px w-8 bg-antique-gold/85" aria-hidden="true" />
               {store.banner.eyebrow}
@@ -957,8 +1007,20 @@ function HomePage() {
               <span className="h-px w-10 bg-antique-gold" />
               Kolhapur, Maharashtra · Museum-Grade Reliefs · Custom Commissions
             </p>
-          </div>
+          </Reveal>
         </div>
+        <button
+          type="button"
+          aria-label="Scroll down to craftsmanship highlights"
+          onClick={() =>
+            document.getElementById("provenance")?.scrollIntoView({ behavior: "smooth" })
+          }
+          className="absolute bottom-5 left-1/2 hidden -translate-x-1/2 flex-col items-center gap-2 text-antique-gold/80 transition hover:text-antique-gold sm:flex"
+        >
+          <span className="flex h-8 w-5 justify-center rounded-full border border-antique-gold/45 bg-charcoal/45 p-1 backdrop-blur-xs">
+            <span className="scroll-dot size-1.5 rounded-full bg-antique-gold" />
+          </span>
+        </button>
       </section>
       <ProvenanceStrip />
       {order
@@ -975,18 +1037,20 @@ function SignatureWorksSection() {
   const works = (featured.length >= 4 ? featured : store.products).slice(0, 4);
   return (
     <section className="mx-auto max-w-[1440px] px-4 py-16 sm:px-7 sm:py-24 lg:px-10">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <SectionHeading
-          eyebrow="Chosen with care"
-          title="Signature"
-          accent="Creations"
-          copy="A curated showcase of handcrafted frames, bronze sculptures, and architectural replicas crafted for discerning spaces."
-          divider
-        />
-        <Button variant="outline" className="mb-10" onClick={() => navigate("/portfolio")}>
-          View full portfolio <Icon name="arrow" size={16} />
-        </Button>
-      </div>
+      <InView>
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <SectionHeading
+            eyebrow="Chosen with care"
+            title="Signature"
+            accent="Creations"
+            copy="A curated showcase of handcrafted frames, bronze sculptures, and architectural replicas crafted for discerning spaces."
+            divider
+          />
+          <Button variant="outline" className="mb-10" onClick={() => navigate("/portfolio")}>
+            View full portfolio <Icon name="arrow" size={16} />
+          </Button>
+        </div>
+      </InView>
       <WorksGrid products={works} />
     </section>
   );
@@ -1034,7 +1098,7 @@ function PageBanner({ eyebrow, title, accent, image, alt }) {
       <div className="hero-overlay absolute inset-0" />
       <div className="hero-top-scrim absolute inset-x-0 top-0 h-36" />
       <div className="hero-vignette absolute inset-0" />
-      <div className="relative mx-auto w-full max-w-[1440px] px-4 py-16 sm:px-7 sm:py-20 lg:px-10">
+      <Reveal className="relative mx-auto w-full max-w-[1440px] px-4 py-16 sm:px-7 sm:py-20 lg:px-10">
         <p className="mb-3 flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.24em] text-antique-gold">
           <span className="h-px w-8 bg-antique-gold/85" aria-hidden="true" />
           {eyebrow}
@@ -1048,7 +1112,7 @@ function PageBanner({ eyebrow, title, accent, image, alt }) {
             </>
           ) : null}
         </h1>
-      </div>
+      </Reveal>
     </section>
   );
 }
@@ -1203,31 +1267,36 @@ function GalleryPage() {
       <main className="mx-auto max-w-[1440px] px-4 py-12 sm:px-7 sm:py-16 lg:px-10">
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {store.gallery.map((item, index) => (
-            <button
+            <InView
               key={item.id}
-              type="button"
-              onClick={() => setLightboxItem(item)}
-              aria-label={`Inspect ${item.title}`}
-              className={`heritage-card group flex w-full overflow-hidden rounded-2xl border border-primary/10 bg-white p-2.5 shadow-product ${index === 0 ? "min-h-[280px] lg:col-span-2 lg:row-span-2 lg:min-h-[430px]" : "aspect-[4/3]"}`}
+              delay={(index % 3) * 75}
+              className={index === 0 ? "lg:col-span-2 lg:row-span-2" : ""}
             >
-              <span className="relative flex-1 overflow-hidden rounded-xl bg-muted">
-                {item.image ? (
-                  <StoreImage
-                    src={item.image}
-                    alt={item.title}
-                    loading="lazy"
-                    className="size-full object-cover transition-transform duration-700 group-hover:scale-105"
-                  />
-                ) : (
-                  <span className="flex size-full min-h-[210px] flex-col justify-between bg-charcoal p-6 text-left text-primary-foreground">
-                    <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-antique-gold">
-                      Folio {String(index + 1).padStart(2, "0")}
+              <button
+                type="button"
+                onClick={() => setLightboxItem(item)}
+                aria-label={`Inspect ${item.title}`}
+                className={`heritage-card group flex h-full w-full overflow-hidden rounded-2xl border border-primary/10 bg-white p-2.5 shadow-product ${index === 0 ? "min-h-[280px] lg:min-h-[430px]" : "aspect-[4/3]"}`}
+              >
+                <span className="relative flex-1 overflow-hidden rounded-xl bg-muted">
+                  {item.image ? (
+                    <StoreImage
+                      src={item.image}
+                      alt={item.title}
+                      loading="lazy"
+                      className="size-full object-cover transition-transform duration-700 group-hover:scale-105"
+                    />
+                  ) : (
+                    <span className="flex size-full min-h-[210px] flex-col justify-between bg-charcoal p-6 text-left text-primary-foreground">
+                      <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-antique-gold">
+                        Folio {String(index + 1).padStart(2, "0")}
+                      </span>
+                      <span className="font-display text-2xl">{item.title}</span>
                     </span>
-                    <span className="font-display text-2xl">{item.title}</span>
-                  </span>
-                )}
-              </span>
-            </button>
+                  )}
+                </span>
+              </button>
+            </InView>
           ))}
         </div>
       </main>
@@ -1329,7 +1398,7 @@ function AboutPage() {
         <div className="hero-overlay absolute inset-0" />
         <div className="hero-top-scrim absolute inset-x-0 top-0 h-44" />
         <div className="hero-vignette absolute inset-0" />
-        <div className="relative mx-auto max-w-4xl px-4 py-20 sm:px-7">
+        <Reveal className="relative mx-auto max-w-4xl px-4 py-20 sm:px-7">
           <p className="mb-4 text-xs font-semibold uppercase tracking-[0.26em] text-antique-gold">
             ART · CRAFT · HERITAGE
           </p>
@@ -1347,7 +1416,7 @@ function AboutPage() {
               Explore portfolio
             </Button>
           </div>
-        </div>
+        </Reveal>
       </section>
 
       <section className="mx-auto max-w-[1440px] px-4 py-16 sm:px-7 sm:py-24 lg:px-10">
@@ -1368,19 +1437,20 @@ function AboutPage() {
             </div>
           </div>
           <div className="space-y-6">
-            {missionCards.map(([icon, heading, text]) => (
-              <article
-                key={heading}
-                className="glass-card heritage-card rounded-2xl p-6 shadow-product sm:p-8"
-              >
-                <span className="grid size-12 place-items-center rounded-xl bg-primary text-primary-foreground shadow-sm">
-                  <Icon name={icon} size={20} />
-                </span>
-                <h2 className="mt-5 font-display text-2xl font-bold text-foreground">{heading}</h2>
-                <p className="mt-3 text-sm leading-7 text-muted-foreground sm:text-[15px]">
-                  {text}
-                </p>
-              </article>
+            {missionCards.map(([icon, heading, text], index) => (
+              <InView key={heading} delay={index * 80}>
+                <article className="glass-card heritage-card rounded-2xl p-6 shadow-product sm:p-8">
+                  <span className="grid size-12 place-items-center rounded-xl bg-primary text-primary-foreground shadow-sm">
+                    <Icon name={icon} size={20} />
+                  </span>
+                  <h2 className="mt-5 font-display text-2xl font-bold text-foreground">
+                    {heading}
+                  </h2>
+                  <p className="mt-3 text-sm leading-7 text-muted-foreground sm:text-[15px]">
+                    {text}
+                  </p>
+                </article>
+              </InView>
             ))}
           </div>
         </div>
@@ -1392,107 +1462,116 @@ function AboutPage() {
           aria-hidden="true"
         />
         <div className="relative mx-auto max-w-[1440px] px-4 py-16 sm:px-7 sm:py-24 lg:px-10">
-          <SectionHeading
-            eyebrow="Meet our atelier"
-            title="Curated by"
-            accent="Master Artisans"
-            copy="Founded by Satyajeet Arun Vaidya in Kolhapur, bringing sculptors, frame-makers, and patina specialists under one roof."
-            align="center"
-            divider
-          />
+          <InView>
+            <SectionHeading
+              eyebrow="Meet our atelier"
+              title="Curated by"
+              accent="Master Artisans"
+              copy="Founded by Satyajeet Arun Vaidya in Kolhapur, bringing sculptors, frame-makers, and patina specialists under one roof."
+              align="center"
+              divider
+            />
+          </InView>
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {guildDisciplines.map(([img, name, role]) => (
-              <div key={name} className="group text-center">
-                <div className="aspect-[4/5] overflow-hidden rounded-2xl border border-primary/15 bg-card shadow-heritage">
-                  <StoreImage
-                    src={img}
-                    alt={name}
-                    loading="lazy"
-                    className="size-full object-cover object-top transition-transform duration-700 group-hover:scale-105"
-                  />
+            {guildDisciplines.map(([img, name, role], index) => (
+              <InView key={name} delay={index * 70}>
+                <div className="group text-center">
+                  <div className="aspect-[4/5] overflow-hidden rounded-2xl border border-primary/15 bg-card shadow-heritage">
+                    <StoreImage
+                      src={img}
+                      alt={name}
+                      loading="lazy"
+                      className="size-full object-cover object-top transition-transform duration-700 group-hover:scale-105"
+                    />
+                  </div>
+                  <h3 className="mt-4 font-display text-xl font-bold text-foreground">{name}</h3>
+                  <p className="mt-1 text-xs font-semibold uppercase tracking-[0.14em] text-primary">
+                    {role}
+                  </p>
                 </div>
-                <h3 className="mt-4 font-display text-xl font-bold text-foreground">{name}</h3>
-                <p className="mt-1 text-xs font-semibold uppercase tracking-[0.14em] text-primary">
-                  {role}
-                </p>
-              </div>
+              </InView>
             ))}
           </div>
         </div>
       </section>
 
       <section className="mx-auto max-w-[1440px] px-4 py-16 sm:px-7 sm:py-24 lg:px-10">
-        <SectionHeading
-          eyebrow="Why choose Rudra Arts"
-          title="Details Shaped for"
-          accent="Legacy"
-          copy="Six standards guiding every bronze statue, teak shadowbox frame, and ceremonial replica."
-          align="center"
-          divider
-        />
+        <InView>
+          <SectionHeading
+            eyebrow="Why choose Rudra Arts"
+            title="Details Shaped for"
+            accent="Legacy"
+            copy="Six standards guiding every bronze statue, teak shadowbox frame, and ceremonial replica."
+            align="center"
+            divider
+          />
+        </InView>
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {benefits.map(([icon, heading, copy]) => (
-            <div
-              key={heading}
-              className="glass-card heritage-card rounded-2xl p-6 shadow-product sm:p-7"
-            >
-              <span className="grid size-11 place-items-center rounded-xl bg-primary text-primary-foreground shadow-sm">
-                <Icon name={icon} size={18} />
-              </span>
-              <h3 className="mt-5 font-display text-xl font-bold text-foreground">{heading}</h3>
-              <p className="mt-2.5 text-sm leading-6 text-muted-foreground">{copy}</p>
-            </div>
+          {benefits.map(([icon, heading, copy], index) => (
+            <InView key={heading} delay={(index % 3) * 75} className="h-full">
+              <div className="glass-card heritage-card h-full rounded-2xl p-6 shadow-product sm:p-7">
+                <span className="grid size-11 place-items-center rounded-xl bg-primary text-primary-foreground shadow-sm">
+                  <Icon name={icon} size={18} />
+                </span>
+                <h3 className="mt-5 font-display text-xl font-bold text-foreground">{heading}</h3>
+                <p className="mt-2.5 text-sm leading-6 text-muted-foreground">{copy}</p>
+              </div>
+            </InView>
           ))}
         </div>
       </section>
 
       <section className="bg-gallery-glow border-t border-border/70">
         <div className="mx-auto grid max-w-[1440px] items-center gap-12 px-4 py-16 sm:px-7 sm:py-24 lg:grid-cols-2 lg:px-10">
-          <div>
-            <SectionHeading
-              eyebrow="Kolhapur workshop"
-              title="Inside Our"
-              accent="Creative Space"
-              copy="Located on 13th Lane, Rajarampuri in Kolhapur, our studio pairs sculptural clay & wax sculpting desks with precision woodworking and archival framing benches."
-            />
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              {highlights.map((label) => (
-                <div
-                  key={label}
-                  className="glass-card flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium text-foreground shadow-xs"
-                >
-                  <span className="size-2 shrink-0 rounded-full bg-primary" aria-hidden="true" />
-                  <span>{label}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-          <div className="relative overflow-hidden rounded-3xl bg-charcoal shadow-heritage">
-            <div className="relative aspect-[4/3] overflow-hidden">
-              <StoreImage
-                src={studioSlides[slideIndex].src}
-                alt={studioSlides[slideIndex].label}
-                className="size-full object-cover"
+          <InView>
+            <div>
+              <SectionHeading
+                eyebrow="Kolhapur workshop"
+                title="Inside Our"
+                accent="Creative Space"
+                copy="Located on 13th Lane, Rajarampuri in Kolhapur, our studio pairs sculptural clay & wax sculpting desks with precision woodworking and archival framing benches."
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-charcoal/85 via-transparent to-transparent" />
-              <div className="absolute inset-x-0 bottom-0 flex items-center justify-between gap-4 p-5 text-white">
-                <p className="font-display text-lg font-semibold">
-                  {studioSlides[slideIndex].label}
-                </p>
-                <div className="flex items-center gap-1.5">
-                  {studioSlides.map((slide, idx) => (
-                    <button
-                      key={slide.label}
-                      type="button"
-                      aria-label={`View studio slide ${idx + 1}`}
-                      onClick={() => setSlideIndex(idx)}
-                      className={`h-2 rounded-full transition-all ${idx === slideIndex ? "w-7 bg-primary" : "w-2 bg-white/45 hover:bg-white/75"}`}
-                    />
-                  ))}
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                {highlights.map((label) => (
+                  <div
+                    key={label}
+                    className="glass-card flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium text-foreground shadow-xs"
+                  >
+                    <span className="size-2 shrink-0 rounded-full bg-primary" aria-hidden="true" />
+                    <span>{label}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </InView>
+          <InView delay={90}>
+            <div className="relative overflow-hidden rounded-3xl bg-charcoal shadow-heritage">
+              <div className="relative aspect-[4/3] overflow-hidden">
+                <StoreImage
+                  src={studioSlides[slideIndex].src}
+                  alt={studioSlides[slideIndex].label}
+                  className="size-full object-cover"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-charcoal/85 via-transparent to-transparent" />
+                <div className="absolute inset-x-0 bottom-0 flex items-center justify-between gap-4 p-5 text-white">
+                  <p className="font-display text-lg font-semibold">
+                    {studioSlides[slideIndex].label}
+                  </p>
+                  <div className="flex items-center gap-1.5">
+                    {studioSlides.map((slide, idx) => (
+                      <button
+                        key={slide.label}
+                        type="button"
+                        aria-label={`View studio slide ${idx + 1}`}
+                        onClick={() => setSlideIndex(idx)}
+                        className={`h-2 rounded-full transition-all ${idx === slideIndex ? "w-7 bg-primary" : "w-2 bg-white/45 hover:bg-white/75"}`}
+                      />
+                    ))}
+                  </div>
                 </div>
               </div>
             </div>
-          </div>
+          </InView>
         </div>
       </section>
 
@@ -2007,13 +2086,23 @@ function StoreFooter() {
       <div className="border-t border-white/10">
         <div className="mx-auto flex max-w-[1440px] flex-col gap-3 px-4 py-5 text-[11px] text-white/55 sm:flex-row sm:items-center sm:justify-between sm:px-7 lg:px-10">
           <p>{store.settings.copyright}</p>
-          <button
-            type="button"
-            onClick={() => navigate("/admin/login")}
-            className="w-fit text-white/55 underline-offset-2 hover:text-antique-gold hover:underline"
-          >
-            Studio login
-          </button>
+          <div className="flex flex-wrap items-center gap-5">
+            <button
+              type="button"
+              onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+              className="inline-flex w-fit items-center gap-1.5 text-antique-gold transition-colors hover:text-white"
+            >
+              <span>Back to top</span>
+              <Icon name="up" size={13} />
+            </button>
+            <button
+              type="button"
+              onClick={() => navigate("/admin/login")}
+              className="w-fit text-white/55 underline-offset-2 hover:text-antique-gold hover:underline"
+            >
+              Studio login
+            </button>
+          </div>
         </div>
       </div>
     </footer>

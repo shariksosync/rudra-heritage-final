@@ -1,3 +1,5 @@
+import { useEffect, useRef, useState } from "react";
+
 const ICONS = {
   grid: (
     <>
@@ -348,5 +350,54 @@ export function StoreImage({ src, alt = "", className = "", decoding = "async", 
       onError={applyAssetFallback}
       {...props}
     />
+  );
+}
+
+export function Reveal({ children, delay = 0, className = "" }) {
+  return (
+    <div
+      className={`reveal ${className}`}
+      style={delay ? { animationDelay: `${delay}ms` } : undefined}
+    >
+      {children}
+    </div>
+  );
+}
+
+export function InView({ children, delay = 0, className = "" }) {
+  const ref = useRef(null);
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return undefined;
+    if (typeof IntersectionObserver === "undefined") {
+      setVisible(true);
+      return undefined;
+    }
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting || entry.boundingClientRect.top < window.innerHeight * 0.96) {
+            setVisible(true);
+            io.disconnect();
+            break;
+          }
+        }
+      },
+      { rootMargin: "0px 0px -8% 0px", threshold: 0.06 },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  return (
+    <div
+      ref={ref}
+      className={`inview min-w-0 ${visible ? "inview-on" : ""} ${className}`}
+      style={delay ? { transitionDelay: `${delay}ms` } : undefined}
+    >
+      {children}
+    </div>
   );
 }
