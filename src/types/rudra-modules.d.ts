@@ -4,6 +4,11 @@ declare module "@/components/RudraApp.jsx" {
 
 declare module "@/components/StoreUI.jsx" {
   export function resolveAssetSrc(src: string): string;
+  export function StarRating(props: {
+    rating?: number;
+    size?: number;
+    showScore?: boolean;
+  }): import("react").JSX.Element;
 }
 
 declare module "@/context/RudraContext.jsx" {

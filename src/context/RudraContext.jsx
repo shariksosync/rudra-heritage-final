@@ -3,8 +3,8 @@ import { useNavigate, useRouterState } from "@tanstack/react-router";
 import { hydrateStore, INITIAL_STORE } from "@/data/mock-data.js";
 
 const RudraContext = createContext(null);
-const LEGACY_STORAGE_KEYS = ["rudra-arts-demo-v4", "rudra-arts-demo-v3", "rudra-arts-demo-v2", "rudra-arts-demo-v1"];
-const STORAGE_KEY = "rudra-arts-portfolio-v1";
+const LEGACY_STORAGE_KEYS = ["rudra-arts-portfolio-v1", "rudra-arts-demo-v4", "rudra-arts-demo-v3", "rudra-arts-demo-v2", "rudra-arts-demo-v1"];
+const STORAGE_KEY = "rudra-arts-portfolio-v2";
 
 export function RudraProvider({ children }) {
   const routerNavigate = useNavigate();

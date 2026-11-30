@@ -8,8 +8,10 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
-  --font-display: Georgia, "Palatino Linotype", "Book Antiqua", Palatino, "Times New Roman", serif;
-  --font-sans: "Segoe UI", -apple-system, BlinkMacSystemFont, Arial, Helvetica, sans-serif;
+  --font-display:
+    "Cormorant Garamond", Georgia, "Palatino Linotype", "Book Antiqua", Palatino, serif;
+  --font-sans:
+    "DM Sans", "Segoe UI", -apple-system, BlinkMacSystemFont, Arial, Helvetica, sans-serif;
 
   --radius-sm: calc(var(--radius) - 2px);
   --radius-md: var(--radius);
@@ -59,50 +61,50 @@
 }
 
 :root {
-  --radius: 0.25rem;
-  /* Warm Ivory #F8F3E9 */
-  --background: oklch(0.964 0.014 82);
-  /* Dark Charcoal #24201D */
-  --foreground: oklch(0.243 0.01 58);
-  /* White #FFFFFF */
+  --radius: 0.5rem;
+  /* Gallery Alabaster #FAF8F5 */
+  --background: oklch(0.98 0.006 80);
+  /* Obsidian Ink #1A1817 */
+  --foreground: oklch(0.21 0.008 45);
+  /* Crisp White #FFFFFF */
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.243 0.01 58);
+  --card-foreground: oklch(0.21 0.008 45);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.243 0.01 58);
-  /* Deep Royal Burgundy #5B1725 */
-  --primary: oklch(0.32 0.115 14);
-  --primary-foreground: oklch(0.964 0.014 82);
-  /* Muted Sand #E7DCCB */
-  --sand: oklch(0.896 0.026 78);
-  --secondary: oklch(0.896 0.026 78);
-  --secondary-foreground: oklch(0.243 0.01 58);
-  --muted: oklch(0.922 0.02 79);
-  --muted-foreground: oklch(0.47 0.015 58);
-  /* Antique Gold #C6A15B */
-  --antique-gold: oklch(0.735 0.102 82);
-  --accent: oklch(0.896 0.026 78);
-  --accent-foreground: oklch(0.243 0.01 58);
-  /* Dark Charcoal #24201D */
-  --charcoal: oklch(0.243 0.01 58);
+  --popover-foreground: oklch(0.21 0.008 45);
+  /* Sovereign Crimson #9E1B32 */
+  --primary: oklch(0.415 0.165 14);
+  --primary-foreground: oklch(0.98 0.006 80);
+  /* Warm Blush Alabaster #EFE6DD */
+  --sand: oklch(0.925 0.016 65);
+  --secondary: oklch(0.925 0.016 65);
+  --secondary-foreground: oklch(0.21 0.008 45);
+  --muted: oklch(0.942 0.012 70);
+  --muted-foreground: oklch(0.43 0.01 48);
+  /* Brushed Brass #C9A256 */
+  --antique-gold: oklch(0.74 0.105 84);
+  --accent: oklch(0.925 0.016 65);
+  --accent-foreground: oklch(0.21 0.008 45);
+  /* Obsidian Noir #0E0E10 */
+  --charcoal: oklch(0.16 0.004 260);
   --destructive: oklch(0.52 0.2 25);
   --destructive-foreground: oklch(0.98 0.005 82);
   --success: oklch(0.46 0.115 150);
-  --border: oklch(0.858 0.022 76);
-  --input: oklch(0.815 0.024 76);
-  --ring: oklch(0.735 0.102 82);
-  --chart-1: oklch(0.32 0.115 14);
-  --chart-2: oklch(0.735 0.102 82);
-  --chart-3: oklch(0.243 0.01 58);
-  --chart-4: oklch(0.896 0.026 78);
+  --border: oklch(0.918 0.009 75);
+  --input: oklch(0.865 0.014 70);
+  --ring: oklch(0.74 0.105 84);
+  --chart-1: oklch(0.415 0.165 14);
+  --chart-2: oklch(0.74 0.105 84);
+  --chart-3: oklch(0.16 0.004 260);
+  --chart-4: oklch(0.925 0.016 65);
   --chart-5: oklch(0.46 0.115 150);
   --sidebar: oklch(1 0 0);
-  --sidebar-foreground: oklch(0.243 0.01 58);
-  --sidebar-primary: oklch(0.32 0.115 14);
-  --sidebar-primary-foreground: oklch(0.964 0.014 82);
-  --sidebar-accent: oklch(0.922 0.02 79);
-  --sidebar-accent-foreground: oklch(0.243 0.01 58);
-  --sidebar-border: oklch(0.858 0.022 76);
-  --sidebar-ring: oklch(0.735 0.102 82);
+  --sidebar-foreground: oklch(0.21 0.008 45);
+  --sidebar-primary: oklch(0.415 0.165 14);
+  --sidebar-primary-foreground: oklch(0.98 0.006 80);
+  --sidebar-accent: oklch(0.942 0.012 70);
+  --sidebar-accent-foreground: oklch(0.21 0.008 45);
+  --sidebar-border: oklch(0.918 0.009 75);
+  --sidebar-ring: oklch(0.74 0.105 84);
 }
 
 @layer base {
@@ -158,18 +160,57 @@
 .hero-overlay {
   background: linear-gradient(
     98deg,
-    oklch(0.14 0.025 22 / 0.94) 0%,
-    oklch(0.22 0.085 16 / 0.76) 44%,
-    oklch(0.16 0.015 48 / 0.36) 100%
+    oklch(0.11 0.01 255 / 0.94) 0%,
+    oklch(0.22 0.08 14 / 0.72) 45%,
+    oklch(0.12 0.008 260 / 0.42) 100%
   );
 }
 
+.hero-top-scrim {
+  background: linear-gradient(180deg, rgba(14, 14, 16, 0.85) 0%, rgba(14, 14, 16, 0) 100%);
+}
+
 .hero-vignette {
-  background: radial-gradient(circle at 68% 45%, transparent 30%, oklch(0.12 0.015 45 / 0.68) 100%);
+  background: radial-gradient(circle at 68% 45%, transparent 28%, rgba(14, 14, 16, 0.72) 100%);
 }
 
 .bg-burgundy-royal {
-  background: linear-gradient(135deg, #430f1a 0%, #5b1725 52%, #6d1c2d 100%);
+  background: linear-gradient(135deg, #6e1021 0%, #9e1b32 52%, #b5223c 100%);
+}
+
+.bg-gallery-glow {
+  background: linear-gradient(135deg, #faf8f5 0%, #f7ede8 52%, #f4e6e8 100%);
+}
+
+.glass-card {
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(158, 27, 50, 0.11);
+}
+
+.glass-nav-pill {
+  background: rgba(14, 14, 16, 0.84);
+  backdrop-filter: blur(14px);
+  border: 1px solid rgba(201, 162, 86, 0.25);
+}
+
+.editorial-divider {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.editorial-divider-line {
+  width: 2.5rem;
+  height: 1px;
+  background: #e8e4df;
+}
+
+.editorial-divider-dot {
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 999px;
+  background: #9e1b32;
 }
 
 .ornament-diamond {

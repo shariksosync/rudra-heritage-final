@@ -281,24 +281,57 @@ describe("Rudra portfolio & studio workflows", () => {
     expect(
       screen.getByText(/Superb Kolhapur artistry and balanced patina finish\./i),
     ).toBeInTheDocument();
+
+    const fourStarBlock = screen.getByLabelText(/4 out of 5 stars/i);
+    const svgs = fourStarBlock.querySelectorAll("svg");
+    expect(svgs).toHaveLength(5);
+    expect(fourStarBlock.querySelectorAll('svg[fill="currentColor"]')).toHaveLength(4);
+    expect(fourStarBlock.querySelectorAll('svg[fill="none"]')).toHaveLength(1);
+    expect(within(fourStarBlock).getByText(/4\.0/i)).toBeInTheDocument();
   }, 20000);
 
-  it("ships 14 portfolio works, enforces 28 globally unique images, and migrates legacy store shapes", () => {
-    expect(INITIAL_STORE.products).toHaveLength(14);
+  it("renders redesigned About page with sticky mission cards and interactive studio carousel", async () => {
+    await renderRoute("/about");
+    expect(await screen.findByRole("heading", { name: /About Rudra Arts/i })).toBeInTheDocument();
+    expect(
+      screen.queryByText(/Every creation at Rudra Arts And Handicrafts reflects a deep respect/i),
+    ).not.toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /Our Mission/i })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /Our Vision/i })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /Craft Integrity/i })).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: /View studio slide 2/i }));
+    expect(screen.getByText(/Kolhapur Patina Finishing Desk/i)).toBeInTheDocument();
+  }, 20000);
+
+  it("places newly added Handcrafted Frames & studio plates on top and enforces 39 unique images", () => {
+    expect(INITIAL_STORE.products).toHaveLength(17);
     expect(INITIAL_STORE.categories).toHaveLength(6);
-    expect(INITIAL_STORE.gallery).toHaveLength(6);
+    expect(INITIAL_STORE.gallery).toHaveLength(8);
+
+    expect(INITIAL_STORE.products[0]?.id).toBe("maratha-armoury-shadowbox-frame");
+    expect(INITIAL_STORE.products[1]?.id).toBe("gilded-jharokha-maharaj-frame");
+    expect(INITIAL_STORE.products[2]?.id).toBe("rajyabhishek-sapphire-gold-frame");
+    expect(INITIAL_STORE.gallery[0]?.id).toBe("gallery-crimson-throne");
+    expect(INITIAL_STORE.gallery[1]?.id).toBe("gallery-master-artisan");
 
     const hp = INITIAL_STORE["homepage"] as { storyImage: string; sectionOrder: string[] };
+    const headers = INITIAL_STORE["pageHeaders"] as Record<string, string>;
+    const adminLoginImg = String(INITIAL_STORE["adminLogin"] || "");
     const usedUrls = [
       INITIAL_STORE.banner.image,
+      ...Object.values(headers),
+      adminLoginImg,
       hp.storyImage,
       ...INITIAL_STORE.categories.map((c) => c.image),
       ...INITIAL_STORE.gallery.map((g) => g.image),
       ...INITIAL_STORE.products.map((p) => p.image),
     ];
 
-    expect(usedUrls).toHaveLength(28);
-    expect(new Set(usedUrls).size).toBe(28);
+    expect(adminLoginImg).toBe("/images/admin-login.jpg");
+    expect(usedUrls).toHaveLength(39);
+    expect(new Set(usedUrls).size).toBe(39);
+    expect(hp.sectionOrder[0]).toBe("frames");
     expect(hp.sectionOrder).not.toContain("bestsellers");
     expect(hp.sectionOrder).toContain("signature");
 
@@ -312,5 +345,6 @@ describe("Rudra portfolio & studio workflows", () => {
     expect((migrated["homepage"] as { sectionOrder: string[] }).sectionOrder).toContain(
       "signature",
     );
+    expect((migrated["homepage"] as { sectionOrder: string[] }).sectionOrder).toContain("frames");
   });
 });

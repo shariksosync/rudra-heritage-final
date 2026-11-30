@@ -45,7 +45,7 @@ const BRAND = {
   phoneFill: "M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z",
 };
 
-export function Icon({ name, size = 18, className = "" }) {
+export function Icon({ name, size = 18, className = "", filled = false }) {
   const brand = BRAND[name];
   if (brand) {
     return (
@@ -61,7 +61,7 @@ export function Icon({ name, size = 18, className = "" }) {
       width={size}
       height={size}
       viewBox="0 0 24 24"
-      fill="none"
+      fill={filled ? "currentColor" : "none"}
       stroke="currentColor"
       strokeWidth="1.7"
       strokeLinecap="round"
@@ -69,6 +69,42 @@ export function Icon({ name, size = 18, className = "" }) {
     >
       {ICONS[name] || ICONS.spark}
     </svg>
+  );
+}
+
+export function StarRating({ rating = 5, size = 15, showScore = true }) {
+  const parsed = Number(rating);
+  const value = Number.isFinite(parsed) ? Math.min(5, Math.max(1, Math.round(parsed))) : 5;
+  return (
+    <div aria-label={`${value} out of 5 stars`} className="inline-flex items-center gap-2">
+      <div className="flex items-center gap-0.5">
+        {[1, 2, 3, 4, 5].map((star) => {
+          const active = star <= value;
+          return (
+            <svg
+              key={star}
+              aria-hidden="true"
+              width={size}
+              height={size}
+              viewBox="0 0 24 24"
+              fill={active ? "currentColor" : "none"}
+              stroke="currentColor"
+              strokeWidth="1.7"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              className={active ? "text-[#C88A1A]" : "text-muted-foreground/35"}
+            >
+              <path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9L12 3Z" />
+            </svg>
+          );
+        })}
+      </div>
+      {showScore && (
+        <span className="text-xs font-semibold tabular-nums text-foreground/75">
+          {value}.0 <span className="font-normal text-muted-foreground">/ 5</span>
+        </span>
+      )}
+    </div>
   );
 }
 
@@ -89,13 +125,13 @@ export function Button({
     ghost: "border border-transparent text-foreground hover:bg-muted",
   };
   const sizes = {
-    default: "min-h-11 px-5 py-2.5 text-sm tracking-[0.01em]",
-    small: "min-h-9 px-3 py-2 text-xs tracking-[0.01em]",
+    default: "min-h-11 px-6 py-2.5 text-sm tracking-[0.02em]",
+    small: "min-h-9 px-4 py-2 text-xs tracking-[0.02em]",
   };
   return (
     <button
       type={type}
-      className={`inline-flex items-center justify-center gap-2 rounded-sm font-semibold transition-all duration-300 ease-out active:scale-[0.985] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 ${styles[variant] || styles.primary} ${sizes[size] || sizes.default} ${className}`}
+      className={`inline-flex items-center justify-center gap-2 rounded-full font-semibold transition-all duration-300 ease-out hover:-translate-y-0.5 active:scale-[0.985] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 ${styles[variant] || styles.primary} ${sizes[size] || sizes.default} ${className}`}
       {...props}
     >
       {children}

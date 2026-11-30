@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { AdminArea } from "@/components/AdminArea.jsx";
-import { Button, Icon, StoreImage } from "@/components/StoreUI.jsx";
+import { Button, Icon, StarRating, StoreImage } from "@/components/StoreUI.jsx";
 import { useRudra } from "@/context/RudraContext.jsx";
 import { RUDRA_IMAGES } from "@/data/mock-data.js";
 
@@ -8,7 +8,7 @@ const NAV_ITEMS = [
   ["/", "Home"],
   ["/portfolio", "Portfolio"],
   ["/collections", "Collections"],
-  ["/gallery", "Heritage Gallery"],
+  ["/gallery", "Gallery"],
   ["/testimonials", "Testimonials"],
   ["/about", "Our Story"],
   ["/contact", "Contact"],
@@ -28,7 +28,8 @@ function InternalLink({ to, className = "", children, ...props }) {
       href={to}
       className={className}
       onClick={(event) => {
-        if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)
+          return;
         event.preventDefault();
         navigate(to);
       }}
@@ -39,18 +40,58 @@ function InternalLink({ to, className = "", children, ...props }) {
   );
 }
 
-function SectionHeading({ eyebrow, title, copy, align = "left", light = false }) {
+function SectionHeading({
+  eyebrow,
+  title,
+  accent,
+  copy,
+  align = "left",
+  light = false,
+  divider = false,
+}) {
   return (
     <div className={`mb-10 ${align === "center" ? "mx-auto max-w-2xl text-center" : "max-w-2xl"}`}>
       {eyebrow && (
-        <p className={`mb-3 flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.2em] text-antique-gold ${align === "center" ? "justify-center" : ""}`}>
-          <span className="h-px w-6 bg-antique-gold/75" aria-hidden="true" />
+        <p
+          className={`mb-3 flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.22em] ${light ? "text-antique-gold" : "text-primary"} ${align === "center" ? "justify-center" : ""}`}
+        >
+          <span className="h-px w-6 bg-antique-gold/80" aria-hidden="true" />
           <span>{eyebrow}</span>
-          {align === "center" && <span className="h-px w-6 bg-antique-gold/75" aria-hidden="true" />}
+          {align === "center" && (
+            <span className="h-px w-6 bg-antique-gold/80" aria-hidden="true" />
+          )}
         </p>
       )}
-      <h2 className={`font-display text-3xl leading-tight sm:text-4xl ${light ? "text-primary-foreground" : "text-foreground"}`}>{title}</h2>
-      {copy && <p className={`mt-3 text-sm leading-7 sm:text-[15px] ${light ? "text-primary-foreground/80" : "text-muted-foreground"}`}>{copy}</p>}
+      <h2
+        className={`font-display text-3xl font-bold leading-tight sm:text-4xl lg:text-[42px] ${light ? "text-primary-foreground" : "text-foreground"}`}
+      >
+        {title}
+        {accent ? (
+          <>
+            {" "}
+            <span className={light ? "italic text-antique-gold" : "text-primary"}>{accent}</span>
+          </>
+        ) : null}
+      </h2>
+      {(divider || align === "center") && (
+        <div
+          className={`mt-4 editorial-divider ${align === "center" ? "justify-center" : ""}`}
+          aria-hidden="true"
+        >
+          <span className={light ? "h-px w-10 bg-white/25" : "editorial-divider-line"} />
+          <span
+            className={light ? "size-2 rounded-full bg-antique-gold" : "editorial-divider-dot"}
+          />
+          <span className={light ? "h-px w-10 bg-white/25" : "editorial-divider-line"} />
+        </div>
+      )}
+      {copy && (
+        <p
+          className={`mt-3.5 text-sm leading-7 sm:text-[15px] ${light ? "text-primary-foreground/80" : "text-muted-foreground"}`}
+        >
+          {copy}
+        </p>
+      )}
     </div>
   );
 }
@@ -67,7 +108,7 @@ function StoreHeader() {
     openInquiry,
   } = useRudra();
   const [query, setQuery] = useState("");
-  const quickSearches = ["Shivaji", "Sword", "Fort", "Mural"];
+  const quickSearches = ["Frame", "Shivaji", "Sword", "Fort", "Mural"];
 
   function submitSearch(event) {
     event.preventDefault();
@@ -77,32 +118,46 @@ function StoreHeader() {
 
   return (
     <>
-      <div className="bg-burgundy-royal border-b border-antique-gold/35 px-4 py-2 text-center text-[10px] font-medium uppercase tracking-[0.18em] text-primary-foreground sm:text-[11px]">
-        <span className="mx-2 text-antique-gold" aria-hidden="true">◆</span>
+      <div className="bg-charcoal border-b border-white/10 px-4 py-2 text-center text-[10px] font-medium uppercase tracking-[0.2em] text-primary-foreground/90 sm:text-[11px]">
+        <span className="mx-2 text-primary" aria-hidden="true">
+          ◆
+        </span>
         {store.banner.announcement}
-        <span className="mx-2 text-antique-gold" aria-hidden="true">◆</span>
+        <span className="mx-2 text-antique-gold" aria-hidden="true">
+          ◆
+        </span>
       </div>
-      <header className="sticky top-0 z-40 border-b border-border/80 bg-background/92 shadow-[0_2px_20px_rgba(36,32,29,0.06)] backdrop-blur-md transition-shadow duration-300">
-        <div className="mx-auto flex min-h-[80px] max-w-[1440px] items-center justify-between gap-3 px-4 sm:px-7 lg:px-10">
-          <InternalLink to="/" className="group flex min-w-0 items-center gap-2.5 sm:gap-3.5" aria-label="Rudra Arts And Handicrafts home">
-            <span className="relative grid size-10 shrink-0 place-items-center border border-antique-gold/85 bg-card/80 text-primary transition-all duration-300 group-hover:bg-primary group-hover:text-primary-foreground sm:size-12">
-              <span className="pointer-events-none absolute inset-1 border border-antique-gold/30" aria-hidden="true" />
-              <Icon name="crest" size={24} />
+      <header className="sticky top-0 z-40 border-b border-primary/10 bg-background/88 shadow-[0_6px_28px_rgba(14,14,16,0.06)] backdrop-blur-xl transition-all duration-300">
+        <div className="mx-auto flex min-h-[82px] max-w-[1440px] items-center justify-between gap-3 px-4 sm:px-7 lg:px-10">
+          <InternalLink
+            to="/"
+            className="group flex min-w-0 items-center gap-3 sm:gap-3.5"
+            aria-label="Rudra Arts And Handicrafts home"
+          >
+            <span className="relative grid size-11 shrink-0 place-items-center rounded-full border border-antique-gold/75 bg-white text-primary shadow-[0_0_20px_rgba(158,27,50,0.16)] transition-all duration-300 group-hover:bg-primary group-hover:text-primary-foreground sm:size-12">
+              <Icon name="crest" size={22} />
             </span>
             <span className="min-w-0">
-              <span className="block truncate font-display text-base leading-tight sm:text-lg">Rudra Arts</span>
-              <span className="mt-1 block truncate text-[8.5px] font-medium uppercase tracking-[0.09em] text-muted-foreground sm:text-[10px] sm:tracking-[0.18em]">And Handicrafts</span>
+              <span className="block truncate font-display text-lg font-bold leading-tight text-foreground sm:text-xl">
+                Rudra <span className="text-primary">Arts</span>
+              </span>
+              <span className="mt-0.5 block truncate text-[8.5px] font-medium uppercase tracking-[0.14em] text-muted-foreground sm:text-[9.5px] sm:tracking-[0.2em]">
+                ART · CRAFT · HERITAGE
+              </span>
             </span>
           </InternalLink>
 
-          <nav className="hidden items-center gap-5 xl:flex 2xl:gap-7" aria-label="Main navigation">
+          <nav
+            className="glass-nav-pill hidden items-center gap-1 rounded-full p-1.5 shadow-[0_10px_28px_rgba(14,14,16,0.16)] xl:flex"
+            aria-label="Main navigation"
+          >
             {NAV_ITEMS.map(([to, label]) => {
               const active = path === to || (to === "/portfolio" && path === "/shop");
               return (
                 <InternalLink
                   key={to}
                   to={to}
-                  className={`relative whitespace-nowrap border-b-2 py-2.5 text-[12.5px] font-medium tracking-[0.03em] transition-all duration-300 ${active ? "border-primary text-primary" : "border-transparent text-foreground/80 hover:border-antique-gold hover:text-primary"}`}
+                  className={`relative whitespace-nowrap rounded-full px-3.5 py-2 text-[12.5px] font-medium tracking-[0.02em] transition-all duration-300 2xl:px-4 ${active ? "bg-primary text-primary-foreground shadow-sm" : "text-white/80 hover:bg-white/10 hover:text-white"}`}
                 >
                   {label}
                 </InternalLink>
@@ -110,40 +165,94 @@ function StoreHeader() {
             })}
           </nav>
 
-          <div className="flex shrink-0 items-center gap-1.5 sm:gap-3">
-            <button type="button" title="Search works" aria-label="Search works" onClick={() => setSearchOpen((open) => !open)} className="grid size-10 place-items-center rounded-full text-foreground transition-colors duration-300 hover:bg-sand/60 hover:text-primary"><Icon name="search" /></button>
-            <Button size="small" variant="primary" className="hidden sm:inline-flex" onClick={() => openInquiry("Custom heritage commission")}>
-              <Icon name="message" size={14} />Enquire
-            </Button>
-            <button type="button" aria-label={mobileMenuOpen ? "Close navigation" : "Open navigation"} aria-expanded={mobileMenuOpen} onClick={() => setMobileMenuOpen((open) => !open)} className="grid size-10 place-items-center rounded-full text-foreground transition-colors hover:bg-sand/60 xl:hidden"><Icon name={mobileMenuOpen ? "close" : "menu"} /></button>
+          <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+            <button
+              type="button"
+              title="Search works"
+              aria-label="Search works"
+              onClick={() => setSearchOpen((open) => !open)}
+              className="grid size-10 place-items-center rounded-full border border-border/80 bg-white/80 text-foreground transition-colors duration-300 hover:border-primary/40 hover:bg-sand/60 hover:text-primary"
+            >
+              <Icon name="search" size={17} />
+            </button>
+            <span className="hidden sm:inline-flex">
+              <Button
+                size="small"
+                variant="primary"
+                className="shadow-[0_4px_18px_rgba(158,27,50,0.3)]"
+                onClick={() => openInquiry("Custom heritage commission")}
+              >
+                <Icon name="message" size={14} />
+                Enquire
+              </Button>
+            </span>
+            <button
+              type="button"
+              aria-label={mobileMenuOpen ? "Close navigation" : "Open navigation"}
+              aria-expanded={mobileMenuOpen}
+              onClick={() => setMobileMenuOpen((open) => !open)}
+              className="grid size-10 place-items-center rounded-full border border-border/80 bg-white/80 text-foreground transition-colors hover:bg-sand/60 xl:hidden"
+            >
+              <Icon name={mobileMenuOpen ? "close" : "menu"} />
+            </button>
           </div>
         </div>
 
         {searchOpen && (
-          <div className="animate-drawer-in border-t border-border bg-card/95 px-4 py-5 shadow-product sm:px-7 lg:px-10">
-            <form onSubmit={submitSearch} className="mx-auto flex max-w-[1440px] items-center gap-3">
+          <div className="animate-drawer-in border-t border-border bg-white/95 px-4 py-5 shadow-product backdrop-blur-md sm:px-7 lg:px-10">
+            <form
+              onSubmit={submitSearch}
+              className="mx-auto flex max-w-[1440px] items-center gap-3"
+            >
               <Icon name="search" className="text-primary" />
-              <input autoFocus aria-label="Search portfolio" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search statues, fort miniatures, swords, or murals..." className="min-h-11 min-w-0 flex-1 border-b border-input bg-transparent px-1 text-sm outline-none transition-colors focus:border-primary" />
-              <Button type="submit" size="small">Search</Button>
+              <input
+                autoFocus
+                aria-label="Search portfolio"
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                placeholder="Search handcrafted frames, statues, swords, or fort miniatures..."
+                className="min-h-11 min-w-0 flex-1 border-b border-input bg-transparent px-1 text-sm outline-none transition-colors focus:border-primary"
+              />
+              <Button type="submit" size="small">
+                Search
+              </Button>
             </form>
             <div className="mx-auto mt-3 flex max-w-[1440px] flex-wrap items-center gap-2 text-xs">
               <span className="text-muted-foreground">Popular:</span>
               {quickSearches.map((term) => (
-                <button key={term} type="button" onClick={() => navigate(`/portfolio?q=${encodeURIComponent(term)}`)} className="border border-border bg-background px-2.5 py-1 text-xs font-medium text-foreground transition-colors hover:border-antique-gold hover:text-primary">{term}</button>
+                <button
+                  key={term}
+                  type="button"
+                  onClick={() => navigate(`/portfolio?q=${encodeURIComponent(term)}`)}
+                  className="rounded-full border border-border bg-background px-3 py-1 text-xs font-medium text-foreground transition-colors hover:border-primary/50 hover:text-primary"
+                >
+                  {term}
+                </button>
               ))}
             </div>
           </div>
         )}
 
         {mobileMenuOpen && (
-          <nav className="animate-drawer-in border-t border-border bg-card px-4 py-2 xl:hidden" aria-label="Mobile navigation">
+          <nav
+            className="animate-drawer-in border-t border-border bg-white/95 px-4 py-3 backdrop-blur-md xl:hidden"
+            aria-label="Mobile navigation"
+          >
             {NAV_ITEMS.map(([to, label]) => (
-              <InternalLink key={to} to={to} className={`flex min-h-11 items-center justify-between border-b border-border/70 text-sm transition-colors ${path === to ? "font-semibold text-primary" : "text-foreground"}`}>
+              <InternalLink
+                key={to}
+                to={to}
+                className={`flex min-h-11 items-center justify-between border-b border-border/70 px-1 text-sm transition-colors ${path === to ? "font-semibold text-primary" : "text-foreground"}`}
+              >
                 <span>{label}</span>
                 <Icon name="chevron" size={15} className="text-muted-foreground" />
               </InternalLink>
             ))}
-            <button type="button" onClick={() => openInquiry("Custom heritage commission")} className="flex min-h-11 w-full items-center justify-between text-left text-sm font-semibold text-primary">
+            <button
+              type="button"
+              onClick={() => openInquiry("Custom heritage commission")}
+              className="flex min-h-11 w-full items-center justify-between px-1 text-left text-sm font-semibold text-primary"
+            >
               <span>Enquire / Commission</span>
               <Icon name="message" size={16} />
             </button>
@@ -159,10 +268,20 @@ function WorkCard({ product }) {
   const category = store.categories.find((item) => item.id === product.category);
 
   return (
-    <article className="heritage-card group flex min-w-0 flex-col border border-border/80 bg-card p-2.5 shadow-product sm:p-3.5">
-      <div className="relative aspect-square overflow-hidden bg-sand/35 image-lift">
-        <button type="button" aria-label={`View ${product.name}`} onClick={() => navigate(`/work/${product.id}`)} className="absolute inset-0 z-[1] size-full">
-          <StoreImage src={product.image} alt={product.name} loading="lazy" className="size-full object-cover" />
+    <article className="glass-card heritage-card group flex min-w-0 flex-col rounded-2xl p-3 shadow-product sm:p-4">
+      <div className="image-lift relative aspect-square overflow-hidden rounded-xl bg-sand/35">
+        <button
+          type="button"
+          aria-label={`View ${product.name}`}
+          onClick={() => navigate(`/work/${product.id}`)}
+          className="absolute inset-0 z-[1] size-full"
+        >
+          <StoreImage
+            src={product.image}
+            alt={product.name}
+            loading="lazy"
+            className="size-full object-cover"
+          />
         </button>
         <div className="absolute right-2.5 top-2.5 z-[3] flex flex-col gap-1.5 sm:hidden">
           <button
@@ -170,7 +289,7 @@ function WorkCard({ product }) {
             aria-label={`Quick view ${product.name}`}
             title="Quick view"
             onClick={() => setQuickProduct(product)}
-            className="grid size-9 place-items-center rounded-full border border-border/80 bg-background/95 text-foreground shadow-xs backdrop-blur-xs transition-all duration-300 hover:border-antique-gold hover:text-primary"
+            className="grid size-9 place-items-center rounded-full border border-white/60 bg-white/90 text-foreground shadow-xs backdrop-blur-xs transition-all duration-300 hover:border-primary hover:text-primary"
           >
             <Icon name="eye" size={15} />
           </button>
@@ -179,21 +298,43 @@ function WorkCard({ product }) {
           type="button"
           aria-label={`Quick inspect ${product.name}`}
           onClick={() => setQuickProduct(product)}
-          className="absolute bottom-2.5 left-2.5 right-2.5 z-[2] hidden min-h-9 items-center justify-center gap-1.5 border border-antique-gold/50 bg-background/95 px-3 text-[11px] font-semibold uppercase tracking-[0.12em] text-foreground backdrop-blur-xs transition-all duration-300 sm:flex sm:translate-y-2 sm:opacity-0 sm:group-hover:translate-y-0 sm:group-hover:opacity-100 focus:translate-y-0 focus:opacity-100 hover:border-primary hover:text-primary"
+          className="absolute bottom-3 left-3 right-3 z-[2] hidden min-h-9 items-center justify-center gap-1.5 rounded-full border border-white/70 bg-white/92 px-3 text-[11px] font-semibold uppercase tracking-[0.12em] text-foreground shadow-sm backdrop-blur-md transition-all duration-300 sm:flex sm:translate-y-2 sm:opacity-0 sm:group-hover:translate-y-0 sm:group-hover:opacity-100 focus:translate-y-0 focus:opacity-100 hover:border-primary hover:text-primary"
         >
-          <Icon name="eye" size={14} />Quick view
+          <Icon name="eye" size={14} />
+          Quick view
         </button>
       </div>
-      <div className="flex flex-1 flex-col pt-3.5">
-        <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-primary/80">{category?.shortName || category?.name || "Heritage art"}</p>
-        <InternalLink to={`/work/${product.id}`} className="mt-1.5 block min-h-11 font-display text-[15px] leading-snug text-foreground transition-colors duration-300 hover:text-primary sm:text-base">{product.name}</InternalLink>
-        <p className="mt-1.5 line-clamp-1 text-xs text-muted-foreground">{product.material}{product.dimensions ? ` · ${product.dimensions}` : ""}</p>
-        <div className="mt-3.5 grid grid-cols-1 gap-2 sm:grid-cols-2">
-          <Button size="small" variant="outline" className="w-full" onClick={() => navigate(`/work/${product.id}`)}>
+      <div className="flex flex-1 flex-col pt-4">
+        <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-primary">
+          {category?.shortName || category?.name || "Heritage art"}
+        </p>
+        <InternalLink
+          to={`/work/${product.id}`}
+          className="mt-1.5 block min-h-11 font-display text-[17px] font-bold leading-snug text-foreground transition-colors duration-300 hover:text-primary sm:text-lg"
+        >
+          {product.name}
+        </InternalLink>
+        <p className="mt-1 line-clamp-1 text-xs text-muted-foreground">
+          {product.material}
+          {product.dimensions ? ` · ${product.dimensions}` : ""}
+        </p>
+        <div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2">
+          <Button
+            size="small"
+            variant="outline"
+            className="w-full"
+            onClick={() => navigate(`/work/${product.id}`)}
+          >
             View work
           </Button>
-          <Button size="small" variant="primary" className="w-full" onClick={() => openInquiry(product.name)}>
-            <Icon name="message" size={14} />Enquire
+          <Button
+            size="small"
+            variant="primary"
+            className="w-full"
+            onClick={() => openInquiry(product.name)}
+          >
+            <Icon name="message" size={14} />
+            Enquire
           </Button>
         </div>
       </div>
@@ -202,27 +343,38 @@ function WorkCard({ product }) {
 }
 
 function WorksGrid({ products, emptyMessage = "No creations match these filters." }) {
-  if (products.length === 0) return <p className="border-y border-border bg-card/60 py-14 text-center text-sm text-muted-foreground">{emptyMessage}</p>;
-  return <div className="grid grid-cols-2 gap-x-3.5 gap-y-6 sm:gap-x-6 sm:gap-y-8 md:grid-cols-3 xl:grid-cols-4">{products.map((product) => <WorkCard key={product.id} product={product} />)}</div>;
+  if (products.length === 0)
+    return (
+      <p className="glass-card rounded-2xl py-14 text-center text-sm text-muted-foreground">
+        {emptyMessage}
+      </p>
+    );
+  return (
+    <div className="grid grid-cols-2 gap-x-4 gap-y-6 sm:gap-x-6 sm:gap-y-8 md:grid-cols-3 xl:grid-cols-4">
+      {products.map((product) => (
+        <WorkCard key={product.id} product={product} />
+      ))}
+    </div>
+  );
 }
 
 function ProvenanceStrip() {
   const pillars = [
-    ["award", "Handcrafted in Kolhapur", "Sculpted & finished in our studio"],
-    ["spark", "Museum-Grade Patina", "Multi-stage bronze & gold detailing"],
-    ["shield", "Archival Finishes", "Built for enduring architectural display"],
-    ["layers", "Bespoke Commissions", "Tailored dimensions for any space"],
+    ["award", "Handcrafted in Kolhapur", "Sculpted & framed in our studio"],
+    ["spark", "Museum-Grade Patina", "Multi-stage bronze & brass detailing"],
+    ["shield", "Archival Finishes", "Teak joinery & enduring displays"],
+    ["layers", "Bespoke Commissions", "Tailored scales for any interior"],
   ];
   return (
-    <section aria-label="Atelier standards" className="border-b border-border bg-card">
+    <section aria-label="Atelier standards" className="border-b border-border bg-white/90">
       <div className="mx-auto grid max-w-[1440px] divide-y divide-border/70 sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x">
         {pillars.map(([icon, title, subtitle]) => (
-          <div key={title} className="flex items-center gap-3.5 px-4 py-4 sm:px-7 lg:py-5">
-            <span className="grid size-10 shrink-0 place-items-center border border-antique-gold/55 bg-sand/40 text-primary">
+          <div key={title} className="flex items-center gap-4 px-4 py-4 sm:px-7 lg:py-5">
+            <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-primary text-primary-foreground shadow-sm">
               <Icon name={icon} size={18} />
             </span>
             <div className="min-w-0">
-              <p className="font-display text-sm font-medium text-foreground">{title}</p>
+              <p className="font-display text-base font-bold text-foreground">{title}</p>
               <p className="mt-0.5 truncate text-xs text-muted-foreground">{subtitle}</p>
             </div>
           </div>
@@ -236,57 +388,92 @@ function CollectionsSection({ compact = false }) {
   const { store, navigate } = useRudra();
   const categories = [...store.categories].sort((a, b) => Number(a.order) - Number(b.order));
   return (
-    <section className="mx-auto max-w-[1440px] px-4 py-14 sm:px-7 sm:py-20 lg:px-10">
+    <section className="mx-auto max-w-[1440px] px-4 py-16 sm:px-7 sm:py-24 lg:px-10">
       <div className="flex flex-wrap items-end justify-between gap-4">
-        <SectionHeading eyebrow="Explore the atelier" title="Collections shaped by history" copy="Discover sculptural tributes, finely finished replicas, and heritage pieces crafted for refined spaces." />
-        {compact && <InternalLink to="/collections" className="mb-10 inline-flex items-center gap-2 text-sm font-semibold text-primary transition-colors hover:text-antique-gold">View all collections <Icon name="arrow" size={16} /></InternalLink>}
+        <SectionHeading
+          eyebrow="Explore the atelier"
+          title="Collections Shaped by"
+          accent="History"
+          copy="Discover sculptural tributes, handcrafted wall frames, historical replicas, and royal commissions crafted for refined interiors."
+        />
+        {compact && (
+          <InternalLink
+            to="/collections"
+            className="mb-10 inline-flex items-center gap-2 rounded-full border border-primary/25 bg-white px-4 py-2 text-xs font-semibold text-primary shadow-xs transition-all hover:bg-primary hover:text-primary-foreground"
+          >
+            View all collections <Icon name="arrow" size={14} />
+          </InternalLink>
+        )}
       </div>
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
         {categories.map((category, index) => {
           const count = store.products.filter((item) => item.category === category.id).length;
           const featured = index === 0;
           const darkTone = index % 2 === 1;
           const surfaceClass = category.image
-            ? "border border-border/70 text-primary-foreground shadow-product"
+            ? "border border-white/15 text-primary-foreground shadow-product"
             : featured
-              ? "bg-burgundy-royal border border-antique-gold/55 text-primary-foreground shadow-heritage"
+              ? "bg-burgundy-royal border border-antique-gold/40 text-primary-foreground shadow-heritage"
               : darkTone
-                ? "bg-charcoal border border-antique-gold/35 text-primary-foreground shadow-product"
-                : "bg-card border border-border/90 text-foreground shadow-product hover:border-antique-gold";
-          const eyebrowClass = category.image || featured || darkTone ? "text-antique-gold" : "text-primary";
-          const copyClass = category.image || featured || darkTone ? "text-primary-foreground/82" : "text-muted-foreground";
-          const pillClass = category.image || featured || darkTone
-            ? "border border-antique-gold/45 bg-charcoal/55 text-primary-foreground"
-            : "border border-antique-gold/55 bg-sand/50 text-foreground";
+                ? "bg-charcoal border border-antique-gold/25 text-primary-foreground shadow-product"
+                : "glass-card text-foreground shadow-product";
+          const eyebrowClass =
+            category.image || featured || darkTone ? "text-antique-gold" : "text-primary";
+          const copyClass =
+            category.image || featured || darkTone ? "text-white/85" : "text-muted-foreground";
+          const pillClass =
+            category.image || featured || darkTone
+              ? "border border-antique-gold/40 bg-charcoal/70 text-primary-foreground backdrop-blur-md"
+              : "border border-primary/15 bg-sand/70 text-foreground";
           return (
             <button
               key={category.id}
               type="button"
               onClick={() => navigate(`/portfolio?category=${encodeURIComponent(category.id)}`)}
-              className={`heritage-card group relative flex min-h-[250px] flex-col justify-between overflow-hidden p-6 text-left sm:min-h-[280px] sm:p-7 ${featured ? "lg:col-span-2 lg:row-span-2 lg:min-h-[576px]" : ""} ${surfaceClass}`}
+              className={`heritage-card group relative flex min-h-[260px] flex-col justify-between overflow-hidden rounded-3xl p-6 text-left sm:min-h-[290px] sm:p-7 ${featured ? "lg:col-span-2 lg:row-span-2 lg:min-h-[596px]" : ""} ${surfaceClass}`}
             >
               {category.image && (
                 <>
-                  <StoreImage src={category.image} alt={category.name} loading="lazy" className="absolute inset-0 size-full object-cover transition-transform duration-700 group-hover:scale-105" />
-                  <span className="absolute inset-0 bg-gradient-to-t from-charcoal/95 via-charcoal/65 to-charcoal/20" />
+                  <StoreImage
+                    src={category.image}
+                    alt={category.name}
+                    loading="lazy"
+                    className="absolute inset-0 size-full object-cover transition-transform duration-700 group-hover:scale-105"
+                  />
+                  <span className="absolute inset-0 bg-gradient-to-t from-charcoal/95 via-charcoal/60 to-charcoal/20" />
                 </>
               )}
-              <span className="pointer-events-none absolute inset-3 border border-antique-gold/25 transition-colors duration-300 group-hover:border-antique-gold/70" aria-hidden="true" />
               <span className="relative z-10 flex w-full items-center justify-between gap-3">
-                <span className={`grid size-10 place-items-center border border-antique-gold/50 ${category.image || featured || darkTone ? "bg-charcoal/40 text-antique-gold" : "bg-sand/55 text-primary"}`}>
-                  <Icon name={category.icon || "award"} size={18} />
+                <span
+                  className={`grid size-11 place-items-center rounded-xl border border-antique-gold/45 ${category.image || featured || darkTone ? "bg-charcoal/55 text-antique-gold backdrop-blur-md" : "bg-primary/10 text-primary"}`}
+                >
+                  <Icon name={category.icon || "award"} size={19} />
                 </span>
-                <span className={`px-2.5 py-0.5 text-[9px] font-semibold uppercase tracking-[0.16em] ${pillClass}`}>
+                <span
+                  className={`rounded-full px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] ${pillClass}`}
+                >
                   {count > 0 ? `${count} ${count === 1 ? "Work" : "Works"}` : "Curated"}
                 </span>
               </span>
               <span className="relative z-10 mt-8 block">
-                <span className={`mb-2 block text-[10px] font-semibold uppercase tracking-[0.18em] ${eyebrowClass}`}>
+                <span
+                  className={`mb-2 block text-[10px] font-semibold uppercase tracking-[0.2em] ${eyebrowClass}`}
+                >
                   Collection {String(index + 1).padStart(2, "0")}
                 </span>
-                <span className={`block max-w-md font-display leading-tight ${featured ? "text-3xl sm:text-4xl" : "text-2xl sm:text-[26px]"}`}>{category.name}</span>
-                <span className={`mt-2.5 block max-w-md text-xs leading-6 sm:text-[13px] ${copyClass}`}>{category.description}</span>
-                <span className={`mt-5 inline-flex items-center gap-2 text-xs font-semibold transition-transform duration-300 group-hover:translate-x-1 ${eyebrowClass}`}>
+                <span
+                  className={`block max-w-md font-display font-bold leading-tight ${featured ? "text-3xl sm:text-4xl" : "text-2xl sm:text-[26px]"}`}
+                >
+                  {category.name}
+                </span>
+                <span
+                  className={`mt-2.5 block max-w-md text-xs leading-6 sm:text-[13px] ${copyClass}`}
+                >
+                  {category.description}
+                </span>
+                <span
+                  className={`mt-5 inline-flex items-center gap-2 text-xs font-semibold transition-transform duration-300 group-hover:translate-x-1 ${eyebrowClass}`}
+                >
                   Explore collection <Icon name="arrow" size={14} />
                 </span>
               </span>
@@ -301,29 +488,65 @@ function CollectionsSection({ compact = false }) {
 function StorySection({ compact = false }) {
   const { store, navigate } = useRudra();
   return (
-    <section className="border-y border-border/70 bg-sand/45">
-      <div className="mx-auto grid max-w-[1440px] items-center gap-10 px-4 py-14 sm:px-7 sm:py-20 lg:grid-cols-[1.02fr_0.98fr] lg:gap-16 lg:px-10">
-        <div className="relative min-h-[320px] overflow-hidden border border-antique-gold/40 shadow-heritage sm:min-h-[450px]">
-          <StoreImage src={RUDRA_IMAGES.artisanCraft} alt="An artisan finishing a handcrafted Maratha sculpture" loading="lazy" className="absolute inset-0 size-full object-cover" />
-          <div className="absolute inset-0 bg-gradient-to-t from-charcoal/85 via-charcoal/15 to-transparent" />
-          <div className="absolute inset-x-4 bottom-4 flex items-end justify-between border border-antique-gold/35 bg-charcoal/75 p-4 text-primary-foreground backdrop-blur-xs sm:inset-x-6 sm:bottom-6 sm:p-5">
+    <section className="bg-gallery-glow border-y border-border/70">
+      <div className="mx-auto grid max-w-[1440px] items-center gap-10 px-4 py-16 sm:px-7 sm:py-24 lg:grid-cols-[1.02fr_0.98fr] lg:gap-16 lg:px-10">
+        <div className="relative min-h-[340px] overflow-hidden rounded-3xl border border-primary/15 shadow-heritage sm:min-h-[480px]">
+          <StoreImage
+            src={RUDRA_IMAGES.artisanCraft}
+            alt="An artisan finishing a handcrafted Maratha sculpture"
+            loading="lazy"
+            className="absolute inset-0 size-full object-cover"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-charcoal/90 via-charcoal/20 to-transparent" />
+          <div className="absolute inset-x-4 bottom-4 flex items-end justify-between rounded-2xl border border-antique-gold/30 bg-charcoal/75 p-4 text-primary-foreground backdrop-blur-md sm:inset-x-6 sm:bottom-6 sm:p-5">
             <div>
-              <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-antique-gold">Kolhapur Atelier</p>
-              <span className="mt-1 block font-display text-xl sm:text-2xl">Led by {store.settings.owner}</span>
+              <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-antique-gold">
+                Kolhapur Atelier
+              </p>
+              <span className="mt-1 block font-display text-xl font-bold sm:text-2xl">
+                Led by {store.settings.owner}
+              </span>
             </div>
-            <span className="grid size-11 shrink-0 place-items-center border border-antique-gold/70 bg-primary/40"><Icon name="spark" size={20} className="text-antique-gold" /></span>
+            <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-primary text-primary-foreground">
+              <Icon name="spark" size={19} />
+            </span>
           </div>
         </div>
         <div className="max-w-xl">
-          <SectionHeading eyebrow="A living tradition" title={store.homepage.storyHeading} copy={store.homepage.storyText} />
-          <p className="border-l-2 border-antique-gold pl-4 text-sm leading-7 text-muted-foreground">Each piece begins with historical research and reverence, shaped through patient artistry and hand-applied patina finishes in Kolhapur, Maharashtra.</p>
+          <SectionHeading
+            eyebrow="A living tradition"
+            title={store.homepage.storyHeading}
+            copy={store.homepage.storyText}
+            divider
+          />
+          <p className="rounded-r-xl border-l-2 border-primary bg-white/75 px-5 py-4 text-sm leading-7 text-muted-foreground shadow-xs">
+            Each piece begins with historical research and reverence, shaped through patient
+            artistry and hand-applied patina finishes in Kolhapur, Maharashtra.
+          </p>
           <div className="mt-7 grid grid-cols-3 gap-4 border-y border-border/80 py-5">
-            <div><p className="font-display text-xl text-primary sm:text-2xl">100%</p><p className="mt-1 text-[11px] text-muted-foreground">Hand-finished detail</p></div>
-            <div><p className="font-display text-xl text-primary sm:text-2xl">Custom</p><p className="mt-1 text-[11px] text-muted-foreground">Scale & patina options</p></div>
-            <div><p className="font-display text-xl text-primary sm:text-2xl">Pan-India</p><p className="mt-1 text-[11px] text-muted-foreground">Atelier coordination</p></div>
+            <div>
+              <p className="font-display text-2xl font-bold text-primary sm:text-3xl">100%</p>
+              <p className="mt-1 text-[11px] text-muted-foreground">Hand-finished detail</p>
+            </div>
+            <div>
+              <p className="font-display text-2xl font-bold text-primary sm:text-3xl">Custom</p>
+              <p className="mt-1 text-[11px] text-muted-foreground">Scale & patina options</p>
+            </div>
+            <div>
+              <p className="font-display text-2xl font-bold text-primary sm:text-3xl">Pan-India</p>
+              <p className="mt-1 text-[11px] text-muted-foreground">Atelier coordination</p>
+            </div>
           </div>
-          {!compact && <Button onClick={() => navigate("/about")} className="mt-7">Our story <Icon name="arrow" size={16} /></Button>}
-          {compact && <Button variant="outline" onClick={() => navigate("/about")} className="mt-7">Discover our craft <Icon name="arrow" size={16} /></Button>}
+          {!compact && (
+            <Button onClick={() => navigate("/about")} className="mt-7">
+              Our story <Icon name="arrow" size={16} />
+            </Button>
+          )}
+          {compact && (
+            <Button variant="outline" onClick={() => navigate("/about")} className="mt-7">
+              Discover our craft <Icon name="arrow" size={16} />
+            </Button>
+          )}
         </div>
       </div>
     </section>
@@ -333,17 +556,35 @@ function StorySection({ compact = false }) {
 function CraftsmanshipSection() {
   const { store } = useRudra();
   return (
-    <section className="mx-auto max-w-[1440px] px-4 py-14 sm:px-7 sm:py-20 lg:px-10">
-      <SectionHeading eyebrow="Why Rudra Arts" title="Details shaped by discipline" copy="From initial sculpting to final bronze patination, every creation is treated as a tribute worth keeping." />
+    <section className="mx-auto max-w-[1440px] px-4 py-16 sm:px-7 sm:py-24 lg:px-10">
+      <SectionHeading
+        eyebrow="Why Rudra Arts"
+        title="Details Shaped by"
+        accent="Discipline"
+        copy="From initial sculpting to final bronze patination, every creation is treated as a tribute worth keeping."
+        align="center"
+        divider
+      />
       <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
         {store.homepage.craftFeatures.map((feature, index) => (
-          <div key={`${feature}-${index}`} className="heritage-card relative border border-border/80 border-t-2 border-t-antique-gold bg-card p-6 shadow-product sm:p-7">
+          <div
+            key={`${feature}-${index}`}
+            className="glass-card heritage-card relative rounded-2xl p-6 shadow-product sm:p-7"
+          >
             <div className="flex items-center justify-between">
-              <span className="font-display text-2xl text-antique-gold">{String(index + 1).padStart(2, "0")}</span>
-              <span className="grid size-9 place-items-center border border-border bg-sand/40 text-primary"><Icon name="spark" size={16} /></span>
+              <span className="font-display text-2xl font-bold text-antique-gold">
+                {String(index + 1).padStart(2, "0")}
+              </span>
+              <span className="grid size-11 place-items-center rounded-xl bg-primary text-primary-foreground shadow-sm">
+                <Icon name="spark" size={17} />
+              </span>
             </div>
-            <h3 className="mt-6 font-display text-xl leading-snug text-foreground">{feature}</h3>
-            <p className="mt-2.5 text-sm leading-6 text-muted-foreground">{CRAFT_DESCRIPTIONS[index % CRAFT_DESCRIPTIONS.length]}</p>
+            <h3 className="mt-6 font-display text-xl font-bold leading-snug text-foreground">
+              {feature}
+            </h3>
+            <p className="mt-2.5 text-sm leading-6 text-muted-foreground">
+              {CRAFT_DESCRIPTIONS[index % CRAFT_DESCRIPTIONS.length]}
+            </p>
           </div>
         ))}
       </div>
@@ -356,23 +597,42 @@ function GallerySection({ compact = false }) {
   const entries = compact ? store.gallery.slice(0, 3) : store.gallery;
   return (
     <section className="bg-charcoal text-primary-foreground">
-      <div className="mx-auto max-w-[1440px] px-4 py-14 sm:px-7 sm:py-20 lg:px-10">
+      <div className="mx-auto max-w-[1440px] px-4 py-16 sm:px-7 sm:py-24 lg:px-10">
         <div className="flex flex-wrap items-end justify-between gap-4">
-          <SectionHeading light eyebrow="The heritage gallery" title="Atelier archive & discipline" copy="Select any creation to examine craft techniques, finishes, and commission guidance." />
-          {compact && <InternalLink to="/gallery" className="mb-10 inline-flex items-center gap-2 text-sm font-semibold text-antique-gold transition-colors hover:text-primary-foreground">Enter the gallery <Icon name="arrow" size={16} /></InternalLink>}
+          <SectionHeading
+            light
+            eyebrow="The gallery"
+            title="Atelier Archive &"
+            accent="Exhibition"
+            copy="Select any creation to examine craft techniques, finishes, and commission guidance."
+            divider
+          />
+          {compact && (
+            <InternalLink
+              to="/gallery"
+              className="mb-10 inline-flex items-center gap-2 rounded-full border border-antique-gold/40 bg-white/5 px-4 py-2 text-xs font-semibold text-antique-gold transition-all hover:bg-antique-gold hover:text-charcoal"
+            >
+              Enter the gallery <Icon name="arrow" size={14} />
+            </InternalLink>
+          )}
         </div>
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {entries.map((item, index) => (
             <button
               key={item.id}
               type="button"
               onClick={() => setLightboxItem(item)}
               aria-label={`Inspect ${item.title}`}
-              className={`group flex w-full overflow-hidden border border-primary-foreground/20 bg-charcoal p-2 transition-colors duration-300 hover:border-antique-gold/75 ${index === 0 && !compact ? "min-h-[260px] lg:col-span-2 lg:row-span-2 lg:min-h-[536px]" : "aspect-[4/3]"}`}
+              className={`group flex w-full overflow-hidden rounded-2xl border border-white/15 bg-charcoal p-2 transition-all duration-300 hover:-translate-y-1 hover:border-antique-gold/75 ${index === 0 && !compact ? "min-h-[260px] lg:col-span-2 lg:row-span-2 lg:min-h-[536px]" : "aspect-[4/3]"}`}
             >
-              <span className="relative flex-1 overflow-hidden bg-charcoal">
+              <span className="relative flex-1 overflow-hidden rounded-xl bg-charcoal">
                 {item.image ? (
-                  <StoreImage src={item.image} alt={item.title} loading="lazy" className="size-full object-cover transition-transform duration-700 group-hover:scale-105" />
+                  <StoreImage
+                    src={item.image}
+                    alt={item.title}
+                    loading="lazy"
+                    className="size-full object-cover transition-transform duration-700 group-hover:scale-105"
+                  />
                 ) : (
                   <span className="flex size-full flex-col justify-between p-5 text-left text-primary-foreground">
                     <span className="text-[10px] font-semibold uppercase tracking-[0.2em] text-antique-gold">
@@ -391,20 +651,47 @@ function GallerySection({ compact = false }) {
 }
 
 function CustomOrderSection() {
-  const { store, openInquiry } = useRudra();
+  const { store, openInquiry, navigate } = useRudra();
   return (
-    <section className="bg-burgundy-royal relative overflow-hidden text-primary-foreground">
-      <div className="pointer-events-none absolute inset-3 hidden border border-antique-gold/25 sm:block lg:inset-5" aria-hidden="true" />
-      <div className="relative mx-auto flex max-w-[1440px] flex-col items-start justify-between gap-7 px-4 py-14 sm:px-7 sm:py-16 lg:flex-row lg:items-center lg:px-12">
-        <div className="max-w-2xl">
-          <p className="mb-3 flex items-center gap-2.5 text-xs font-semibold uppercase tracking-[0.18em] text-antique-gold">
-            <span className="h-px w-6 bg-antique-gold" aria-hidden="true" />Made for your space
-          </p>
-          <h2 className="font-display text-3xl leading-tight sm:text-4xl">Bring your heritage vision to life</h2>
-          <p className="mt-4 max-w-xl text-sm leading-7 text-primary-foreground/82">From bespoke sculptures to large-scale institutional and architectural heritage installations, our Kolhapur studio crafts heirloom works tailored to your brief.</p>
+    <section className="mx-auto max-w-[1440px] px-4 py-12 sm:px-7 lg:px-10">
+      <div className="bg-burgundy-royal relative overflow-hidden rounded-3xl px-6 py-12 text-primary-foreground shadow-heritage sm:px-12 sm:py-16">
+        <div
+          className="pointer-events-none absolute -right-16 -top-16 size-64 rounded-full bg-antique-gold/15 blur-3xl"
+          aria-hidden="true"
+        />
+        <div className="relative flex flex-col items-start justify-between gap-7 lg:flex-row lg:items-center">
+          <div className="max-w-2xl">
+            <p className="mb-3 flex items-center gap-2.5 text-xs font-semibold uppercase tracking-[0.2em] text-antique-gold">
+              <span className="h-px w-6 bg-antique-gold" aria-hidden="true" />
+              Made for your space
+            </p>
+            <h2 className="font-display text-3xl font-bold leading-tight sm:text-5xl">
+              Bring Your Heritage <span className="italic text-antique-gold">Vision to Life</span>
+            </h2>
+            <p className="mt-4 max-w-xl text-sm leading-7 text-white/85">
+              From handcrafted shadowbox wall frames to ceremonial statues and large-scale
+              architectural installations, our Kolhapur studio crafts heirloom works tailored to
+              your brief.
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-3">
+            <Button
+              variant="gold"
+              className="shrink-0 bg-white text-primary hover:bg-white/95"
+              onClick={() => openInquiry("Custom heritage commission")}
+            >
+              Request a custom commission <Icon name="arrow" size={16} />
+            </Button>
+            <Button
+              variant="outlineLight"
+              className="shrink-0"
+              onClick={() => navigate("/contact")}
+            >
+              Contact studio
+            </Button>
+          </div>
+          <span className="sr-only">{store.settings.businessName}</span>
         </div>
-        <Button variant="outlineGold" className="shrink-0" onClick={() => openInquiry("Custom heritage commission")}>Request a custom commission <Icon name="arrow" size={16} /></Button>
-        <span className="sr-only">{store.settings.businessName}</span>
       </div>
     </section>
   );
@@ -415,28 +702,59 @@ function TestimonialsSection({ compact = false }) {
   const reviews = store.testimonials.filter((item) => item.approved);
   const visibleReviews = compact ? reviews.slice(0, 3) : reviews;
   return (
-    <section className="mx-auto max-w-[1440px] px-4 py-14 sm:px-7 sm:py-20 lg:px-10">
+    <section className="mx-auto max-w-[1440px] px-4 py-16 sm:px-7 sm:py-24 lg:px-10">
       <div className="flex flex-wrap items-end justify-between gap-4">
-        <SectionHeading eyebrow="In their spaces & institutions" title="Patron & collector reflections" copy="Thoughtful works, sculpted to be passed on and remembered." />
-        <div className="mb-10 flex flex-wrap items-center gap-4">
-          <Button variant="outline" size="small" onClick={openReview}><Icon name="star" size={14} /> Write a review</Button>
-          {compact && <InternalLink to="/testimonials" className="inline-flex items-center gap-2 text-sm font-semibold text-primary transition-colors hover:text-antique-gold">View all testimonials <Icon name="arrow" size={16} /></InternalLink>}
+        <SectionHeading
+          eyebrow="In their spaces & institutions"
+          title="Patron & Collector"
+          accent="Reflections"
+          copy="Thoughtful works, sculpted to be passed on and remembered."
+          divider
+        />
+        <div className="mb-10 flex flex-wrap items-center gap-3">
+          <Button variant="outline" size="small" onClick={openReview}>
+            <Icon name="star" size={14} filled className="text-[#C88A1A]" /> Write a review
+          </Button>
+          {compact && (
+            <InternalLink
+              to="/testimonials"
+              className="inline-flex items-center gap-2 rounded-full border border-primary/25 bg-white px-4 py-2 text-xs font-semibold text-primary shadow-xs transition-all hover:bg-primary hover:text-primary-foreground"
+            >
+              View all testimonials <Icon name="arrow" size={14} />
+            </InternalLink>
+          )}
         </div>
       </div>
       <div className="grid gap-6 md:grid-cols-3">
         {visibleReviews.map((review) => (
-          <figure key={review.id} className="heritage-card relative flex flex-col justify-between border border-border/80 border-t-2 border-t-antique-gold bg-card p-6 shadow-product sm:p-7">
+          <figure
+            key={review.id}
+            className="glass-card heritage-card relative flex flex-col justify-between rounded-2xl border-t-2 border-t-antique-gold p-6 shadow-product sm:p-7"
+          >
             <div>
               <div className="flex items-center justify-between gap-2">
-                <div aria-label={`${review.rating} out of 5 stars`} className="flex gap-1 text-antique-gold">{Array.from({ length: review.rating }, (_, index) => <Icon key={index} name="star" size={14} />)}</div>
-                <span className="text-[10px] font-semibold uppercase tracking-[0.14em] text-primary/75">Verified Patron</span>
+                <StarRating rating={review.rating} size={15} />
+                <span className="rounded-full bg-primary/10 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-primary">
+                  Verified Patron
+                </span>
               </div>
-              <blockquote className="mt-4 font-display text-lg leading-7 text-foreground">“{review.text}”</blockquote>
+              <blockquote className="mt-4 font-display text-xl leading-7 text-foreground">
+                “{review.text}”
+              </blockquote>
             </div>
-            <figcaption className="mt-6 border-t border-border/70 pt-4 text-xs font-semibold uppercase tracking-[0.12em] text-foreground">{review.name}<span className="mt-1 block font-normal normal-case tracking-normal text-muted-foreground">{review.product}</span></figcaption>
+            <figcaption className="mt-6 border-t border-border/70 pt-4 text-xs font-semibold uppercase tracking-[0.12em] text-foreground">
+              {review.name}
+              <span className="mt-1 block font-normal normal-case tracking-normal text-muted-foreground">
+                {review.product}
+              </span>
+            </figcaption>
           </figure>
         ))}
-        {visibleReviews.length === 0 && <p className="text-sm text-muted-foreground">Patron reflections will be shared here soon.</p>}
+        {visibleReviews.length === 0 && (
+          <p className="text-sm text-muted-foreground">
+            Patron reflections will be shared here soon.
+          </p>
+        )}
       </div>
     </section>
   );
@@ -460,16 +778,26 @@ function NewsletterSection() {
   }
 
   return (
-    <section className="border-y border-border bg-sand/50">
-      <div className="mx-auto flex max-w-[1440px] flex-col gap-6 px-4 py-14 sm:px-7 lg:flex-row lg:items-center lg:justify-between lg:px-10">
+    <section className="mx-auto max-w-[1440px] px-4 py-12 sm:px-7 sm:py-16 lg:px-10">
+      <div className="glass-card relative grid items-center gap-8 overflow-hidden rounded-3xl p-6 shadow-product sm:p-10 lg:grid-cols-2 lg:gap-14 lg:p-14">
         <div>
-          <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-primary"><span className="h-px w-5 bg-antique-gold" aria-hidden="true" />Notes from the atelier</p>
-          <h2 className="mt-2.5 font-display text-2xl sm:text-3xl">{store.homepage.newsletterHeading || "Studio Journal & Exhibition Notes"}</h2>
-          <p className="mt-2 max-w-xl text-sm leading-6 text-muted-foreground">{store.homepage.newsletterText || "Stay informed about upcoming works, historical monographs, and private studio commissions from Kolhapur."}</p>
+          <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-primary">
+            <span className="h-px w-5 bg-antique-gold" aria-hidden="true" />
+            Notes from the atelier
+          </p>
+          <h2 className="mt-2.5 font-display text-3xl font-bold sm:text-4xl">
+            {store.homepage.newsletterHeading || "Studio Journal & Exhibition Notes"}
+          </h2>
+          <p className="mt-3 max-w-xl text-sm leading-7 text-muted-foreground">
+            {store.homepage.newsletterText ||
+              "Stay informed about upcoming works, historical monographs, and private studio commissions from Kolhapur."}
+          </p>
         </div>
-        <div className="w-full max-w-lg">
-          <form noValidate className="flex flex-col gap-2 sm:flex-row" onSubmit={handleSubmit}>
-            <label className="sr-only" htmlFor="newsletter-email">Email address</label>
+        <div className="w-full">
+          <form noValidate className="flex flex-col gap-3 sm:flex-row" onSubmit={handleSubmit}>
+            <label className="sr-only" htmlFor="newsletter-email">
+              Email address
+            </label>
             <input
               required
               type="email"
@@ -480,14 +808,69 @@ function NewsletterSection() {
                 if (error) setError("");
               }}
               placeholder="Your email address"
-              className="min-h-12 min-w-0 flex-1 border border-input bg-card px-4 text-sm outline-none transition-colors focus:border-primary"
+              className="min-h-12 min-w-0 flex-1 rounded-full border border-input bg-background px-5 text-sm outline-none transition-colors focus:border-primary"
               disabled={subscribed}
             />
-            <Button type="submit" disabled={subscribed}>{subscribed ? "You're on the list" : "Subscribe"}</Button>
+            <Button type="submit" disabled={subscribed}>
+              {subscribed ? "You're on the list" : "Subscribe"}
+            </Button>
           </form>
-          {error && <p role="alert" className="mt-2 text-xs text-destructive">{error}</p>}
-          {subscribed && <p role="status" className="mt-2 text-sm text-primary">Thank you for subscribing. We’ll share updates from the atelier.</p>}
+          {error && (
+            <p role="alert" className="mt-2 px-2 text-xs text-destructive">
+              {error}
+            </p>
+          )}
+          {subscribed && (
+            <p role="status" className="mt-2 px-2 text-sm text-primary">
+              Thank you for subscribing. We’ll share updates from the atelier.
+            </p>
+          )}
         </div>
+      </div>
+    </section>
+  );
+}
+
+function FramesSpotlightSection() {
+  const { store, navigate } = useRudra();
+  const frameWorks = [...store.products]
+    .filter((item) => item.category === "mural-frames")
+    .sort((a, b) => Number(b.popularity || 0) - Number(a.popularity || 0))
+    .slice(0, 4);
+
+  if (frameWorks.length === 0) return null;
+
+  return (
+    <section
+      aria-label="Handcrafted Heritage Frames"
+      className="bg-gallery-glow relative overflow-hidden border-b border-border/70"
+    >
+      <div
+        className="pointer-events-none absolute -left-24 top-10 size-72 rounded-full bg-primary/10 blur-3xl"
+        aria-hidden="true"
+      />
+      <div
+        className="pointer-events-none absolute -right-24 bottom-10 size-72 rounded-full bg-antique-gold/15 blur-3xl"
+        aria-hidden="true"
+      />
+      <div className="relative mx-auto max-w-[1440px] px-4 py-16 sm:px-7 sm:py-24 lg:px-10">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <SectionHeading
+            eyebrow="New gallery arrivals"
+            title="Handcrafted"
+            accent="Heritage Frames"
+            copy="Recessed teakwood weaponry shadowboxes, royal Jharokha brass-relief frames, and velvet ceremonial mounts finished in Kolhapur."
+            divider
+          />
+          <Button
+            variant="outline"
+            className="mb-10"
+            onClick={() => navigate("/portfolio?category=mural-frames")}
+          >
+            Explore handcrafted frames <Icon name="arrow" size={16} />
+          </Button>
+        </div>
+        <WorksGrid products={frameWorks} />
       </div>
     </section>
   );
@@ -496,6 +879,7 @@ function NewsletterSection() {
 function HomePage() {
   const { store, navigate } = useRudra();
   const sections = {
+    frames: <FramesSpotlightSection key="frames" />,
     collections: <CollectionsSection key="collections" compact />,
     signature: <SignatureWorksSection key="signature" />,
     story: <StorySection key="story" compact />,
@@ -510,26 +894,56 @@ function HomePage() {
 
   return (
     <>
-      <section className="relative isolate min-h-[600px] overflow-hidden bg-charcoal text-primary-foreground sm:min-h-[680px] lg:min-h-[740px]">
-        <StoreImage src={store.banner.image} alt="Antique-finish Maratha heritage sculpture in a traditional setting" className="animate-slow-zoom absolute inset-0 size-full object-cover object-center" fetchPriority="high" />
+      <section className="relative isolate min-h-[78vh] overflow-hidden bg-charcoal text-primary-foreground lg:min-h-[88vh]">
+        <StoreImage
+          src={store.banner.image}
+          alt="Antique-finish Maratha heritage sculpture in a traditional setting"
+          className="animate-slow-zoom absolute inset-0 size-full object-cover object-center"
+          fetchPriority="high"
+        />
         <div className="hero-overlay absolute inset-0" />
+        <div className="hero-top-scrim absolute inset-x-0 top-0 h-44" />
         <div className="hero-vignette absolute inset-0" />
-        <div className="pointer-events-none absolute inset-4 hidden border border-antique-gold/25 sm:block lg:inset-6" aria-hidden="true" />
-        <div className="relative mx-auto flex min-h-[600px] max-w-[1440px] items-center px-4 py-16 sm:min-h-[680px] sm:px-7 lg:min-h-[740px] lg:px-10">
-          <div className="animate-fade-up max-w-2xl py-10">
-            <p className="mb-5 flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.24em] text-antique-gold"><span className="h-px w-8 bg-antique-gold/85" aria-hidden="true" />{store.banner.eyebrow}</p>
-            <h1 className="max-w-2xl font-display text-4xl leading-[1.06] sm:text-6xl">{store.banner.heading}</h1>
-            <p className="mt-6 max-w-xl text-sm leading-7 text-primary-foreground/88 sm:text-base sm:leading-8">{store.banner.subtitle}</p>
+        <div className="relative mx-auto flex min-h-[78vh] max-w-[1440px] items-center px-4 py-20 sm:px-7 lg:min-h-[88vh] lg:px-10">
+          <div className="animate-fade-up max-w-2xl py-8">
+            <p className="mb-5 flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.25em] text-antique-gold">
+              <span className="h-px w-8 bg-antique-gold/85" aria-hidden="true" />
+              {store.banner.eyebrow}
+            </p>
+            <h1 className="max-w-2xl font-display text-4xl font-bold leading-[1.05] text-white sm:text-6xl lg:text-[64px]">
+              Crafting History.{" "}
+              <span className="italic text-antique-gold">Preserving Heritage.</span>
+            </h1>
+            <p className="mt-6 max-w-xl text-sm leading-7 text-white/88 sm:text-base sm:leading-8">
+              {store.banner.subtitle}
+            </p>
             <div className="mt-8 flex flex-wrap gap-3.5">
-              <Button variant="gold" onClick={() => navigate(store.banner.ctaLink || "/portfolio")}>{store.banner.ctaText || "Explore Portfolio"}<Icon name="arrow" size={16} /></Button>
-              <Button variant="outlineLight" onClick={() => navigate(store.banner.secondaryLink || "/about")}>{store.banner.secondaryText || "Discover Our Craft"}</Button>
+              <Button
+                variant="primary"
+                className="shadow-[0_10px_28px_rgba(158,27,50,0.45)]"
+                onClick={() => navigate(store.banner.ctaLink || "/portfolio")}
+              >
+                {store.banner.ctaText || "Explore Portfolio"}
+                <Icon name="arrow" size={16} />
+              </Button>
+              <Button
+                variant="outlineLight"
+                onClick={() => navigate("/portfolio?category=mural-frames")}
+              >
+                Handcrafted Frames
+              </Button>
             </div>
-            <p className="mt-12 flex flex-wrap items-center gap-3 text-[10px] font-medium uppercase tracking-[0.18em] text-primary-foreground/75"><span className="h-px w-10 bg-antique-gold" />Kolhapur, Maharashtra · Handcrafted Legacy · Custom Commissions</p>
+            <p className="mt-12 flex flex-wrap items-center gap-3 text-[10px] font-medium uppercase tracking-[0.2em] text-white/75">
+              <span className="h-px w-10 bg-antique-gold" />
+              Kolhapur, Maharashtra · Museum-Grade Reliefs · Custom Commissions
+            </p>
           </div>
         </div>
       </section>
       <ProvenanceStrip />
-      {order.filter((key) => visibility[key] !== false && sections[key]).map((key) => sections[key])}
+      {order
+        .filter((key) => visibility[key] !== false && sections[key])
+        .map((key) => sections[key])}
       <div className="sr-only">{navigate ? "Rudra Arts And Handicrafts" : ""}</div>
     </>
   );
@@ -540,39 +954,80 @@ function SignatureWorksSection() {
   const featured = store.products.filter((item) => item.featured);
   const works = (featured.length >= 4 ? featured : store.products).slice(0, 4);
   return (
-    <section className="bg-sand/35">
-      <div className="mx-auto max-w-[1440px] px-4 py-14 sm:px-7 sm:py-20 lg:px-10">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <SectionHeading eyebrow="Chosen with care" title="Signature creations" copy="A curated showcase of sculptures, architectural replicas, and heritage keepsakes crafted for discerning spaces." />
-          <Button variant="outline" className="mb-10" onClick={() => navigate("/portfolio")}>View full portfolio <Icon name="arrow" size={16} /></Button>
-        </div>
-        <WorksGrid products={works} />
+    <section className="mx-auto max-w-[1440px] px-4 py-16 sm:px-7 sm:py-24 lg:px-10">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <SectionHeading
+          eyebrow="Chosen with care"
+          title="Signature"
+          accent="Creations"
+          copy="A curated showcase of handcrafted frames, bronze sculptures, and architectural replicas crafted for discerning spaces."
+          divider
+        />
+        <Button variant="outline" className="mb-10" onClick={() => navigate("/portfolio")}>
+          View full portfolio <Icon name="arrow" size={16} />
+        </Button>
       </div>
+      <WorksGrid products={works} />
     </section>
   );
 }
 
 function CollectionPage() {
-  return <><PageBanner eyebrow="Explore the atelier" title="Heritage collections" copy="Explore a considered range of Maratha-inspired sculptures, historical replicas, and bespoke commissions." /><CollectionsSection /></>;
+  return (
+    <>
+      <PageBanner
+        eyebrow="Explore the atelier"
+        title="Heritage"
+        accent="collections"
+        image={RUDRA_IMAGES.bannerCollections}
+      />
+      <CollectionsSection />
+    </>
+  );
 }
 
 function TestimonialsPage() {
   return (
     <>
-      <PageBanner eyebrow="Client reflections" title="Testimonials" copy="Reflections from private collectors, families, architects, and cultural institutions across India." />
+      <PageBanner
+        eyebrow="Client reflections"
+        title="Testimonials"
+        image={RUDRA_IMAGES.bannerTestimonials}
+      />
       <TestimonialsSection />
       <CustomOrderSection />
     </>
   );
 }
 
-function PageBanner({ eyebrow, title, copy }) {
+function PageBanner({ eyebrow, title, accent, image, alt }) {
   return (
-    <section className="relative border-b border-border bg-sand/50">
-      <div className="mx-auto max-w-[1440px] px-4 py-12 sm:px-7 sm:py-16 lg:px-10">
-        <p className="mb-3 flex items-center gap-2.5 text-xs font-semibold uppercase tracking-[0.18em] text-primary"><span className="h-px w-6 bg-antique-gold" aria-hidden="true" />{eyebrow}</p>
-        <h1 className="font-display text-4xl leading-tight sm:text-5xl">{title}</h1>
-        {copy && <p className="mt-4 max-w-2xl text-sm leading-7 text-muted-foreground">{copy}</p>}
+    <section className="relative isolate flex min-h-[340px] items-center overflow-hidden bg-charcoal text-primary-foreground sm:min-h-[410px] lg:min-h-[460px]">
+      {image && (
+        <StoreImage
+          src={image}
+          alt={alt || `${title}${accent ? ` ${accent}` : ""}`}
+          className="animate-slow-zoom absolute inset-0 size-full object-cover object-center"
+          fetchPriority="high"
+        />
+      )}
+      <div className="hero-overlay absolute inset-0" />
+      <div className="hero-top-scrim absolute inset-x-0 top-0 h-36" />
+      <div className="hero-vignette absolute inset-0" />
+      <div className="relative mx-auto w-full max-w-[1440px] px-4 py-16 sm:px-7 sm:py-20 lg:px-10">
+        <p className="mb-3 flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.24em] text-antique-gold">
+          <span className="h-px w-8 bg-antique-gold/85" aria-hidden="true" />
+          {eyebrow}
+        </p>
+        <h1 className="max-w-3xl font-display text-4xl font-bold leading-tight text-white sm:text-5xl lg:text-6xl">
+          {title}
+          {accent ? (
+            <>
+              {" "}
+              <span className="italic text-antique-gold">{accent}</span>
+            </>
+          ) : null}
+        </h1>
       </div>
     </section>
   );
@@ -589,49 +1044,132 @@ function PortfolioPage() {
   const matchingWorks = useMemo(() => {
     let result = store.products.filter((product) => {
       const categoryMatch = category === "all" || product.category === category;
-      const searchMatch = `${product.name} ${product.description} ${product.material || ""} ${product.category}`.toLowerCase().includes(search.trim().toLowerCase());
+      const searchMatch =
+        `${product.name} ${product.description} ${product.material || ""} ${product.category}`
+          .toLowerCase()
+          .includes(search.trim().toLowerCase());
       return categoryMatch && searchMatch;
     });
-    if (sort === "newest") result = [...result].sort((a, b) => String(b.created).localeCompare(String(a.created)));
+    if (sort === "newest")
+      result = [...result].sort((a, b) => String(b.created).localeCompare(String(a.created)));
     else if (sort === "alpha") result = [...result].sort((a, b) => a.name.localeCompare(b.name));
-    else if (sort === "curated") result = [...result].sort((a, b) => Number(b.popularity || 0) - Number(a.popularity || 0));
+    else if (sort === "curated")
+      result = [...result].sort((a, b) => Number(b.popularity || 0) - Number(a.popularity || 0));
     return result;
   }, [store.products, category, search, sort]);
 
   return (
     <>
-      <PageBanner eyebrow="The Rudra Archive" title="Handcrafted portfolio" copy="Discover statues, fort dioramas, ceremonial armoury, and carved heritage murals sculpted in Kolhapur." />
-      <main className="mx-auto max-w-[1440px] px-4 py-10 sm:px-7 sm:py-14 lg:px-10">
-        <div className="mb-5 flex flex-wrap gap-2" role="group" aria-label="Quick collection filters">
-          <button type="button" onClick={() => { setCategory("all"); setLimit(8); }} className={`border px-3.5 py-2 text-xs font-semibold transition-all duration-200 ${category === "all" ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card text-foreground hover:border-antique-gold hover:text-primary"}`}>
+      <PageBanner
+        eyebrow="The Rudra Archive"
+        title="Handcrafted"
+        accent="portfolio"
+        image={RUDRA_IMAGES.bannerPortfolio}
+      />
+      <main className="mx-auto max-w-[1440px] px-4 py-12 sm:px-7 sm:py-16 lg:px-10">
+        <div
+          className="mb-6 flex flex-wrap gap-2"
+          role="group"
+          aria-label="Quick collection filters"
+        >
+          <button
+            type="button"
+            onClick={() => {
+              setCategory("all");
+              setLimit(8);
+            }}
+            className={`rounded-full border px-4 py-2 text-xs font-semibold transition-all duration-200 ${category === "all" ? "border-primary bg-primary text-primary-foreground shadow-sm" : "border-border bg-white text-foreground hover:border-primary/40 hover:text-primary"}`}
+          >
             All works
           </button>
           {categories.map((item) => (
             <button
               key={item.id}
               type="button"
-              onClick={() => { setCategory(item.id); setLimit(8); }}
-              className={`border px-3.5 py-2 text-xs font-semibold transition-all duration-200 ${category === item.id ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card text-foreground hover:border-antique-gold hover:text-primary"}`}
+              onClick={() => {
+                setCategory(item.id);
+                setLimit(8);
+              }}
+              className={`rounded-full border px-4 py-2 text-xs font-semibold transition-all duration-200 ${category === item.id ? "border-primary bg-primary text-primary-foreground shadow-sm" : "border-border bg-white text-foreground hover:border-primary/40 hover:text-primary"}`}
             >
               {item.shortName || item.name}
             </button>
           ))}
         </div>
 
-        <div className="mb-8 grid gap-3 border border-border/80 bg-card p-4 shadow-product sm:grid-cols-2 lg:grid-cols-[1fr_0.85fr_0.75fr]">
-          <label className="block text-xs font-semibold text-muted-foreground">Search works
-            <span className="mt-1 flex min-h-11 items-center gap-2 border border-input bg-background px-3"><Icon name="search" size={16} /><input aria-label="Search works" value={search} onChange={(event) => { setSearch(event.target.value); setLimit(8); }} placeholder="Search by title, material, or theme" className="min-w-0 flex-1 bg-transparent text-sm text-foreground outline-none" /></span>
+        <div className="glass-card mb-8 grid gap-3 rounded-2xl p-4 shadow-product sm:grid-cols-2 lg:grid-cols-[1fr_0.85fr_0.75fr]">
+          <label className="block text-xs font-semibold text-muted-foreground">
+            Search works
+            <span className="mt-1.5 flex min-h-11 items-center gap-2 rounded-xl border border-input bg-background px-3.5">
+              <Icon name="search" size={16} />
+              <input
+                aria-label="Search works"
+                value={search}
+                onChange={(event) => {
+                  setSearch(event.target.value);
+                  setLimit(8);
+                }}
+                placeholder="Search by title, material, or theme"
+                className="min-w-0 flex-1 bg-transparent text-sm text-foreground outline-none"
+              />
+            </span>
           </label>
-          <label className="block text-xs font-semibold text-muted-foreground">Collection
-            <select aria-label="Filter by collection" value={category} onChange={(event) => { setCategory(event.target.value); setLimit(8); }} className="mt-1 min-h-11 w-full border border-input bg-background px-3 text-sm text-foreground"><option value="all">All collections</option>{categories.map((item) => <option key={item.id} value={item.id}>{item.shortName || item.name}</option>)}</select>
+          <label className="block text-xs font-semibold text-muted-foreground">
+            Collection
+            <select
+              aria-label="Filter by collection"
+              value={category}
+              onChange={(event) => {
+                setCategory(event.target.value);
+                setLimit(8);
+              }}
+              className="mt-1.5 min-h-11 w-full rounded-xl border border-input bg-background px-3.5 text-sm text-foreground"
+            >
+              <option value="all">All collections</option>
+              {categories.map((item) => (
+                <option key={item.id} value={item.id}>
+                  {item.shortName || item.name}
+                </option>
+              ))}
+            </select>
           </label>
-          <label className="block text-xs font-semibold text-muted-foreground">Order by
-            <select aria-label="Sort portfolio works" value={sort} onChange={(event) => setSort(event.target.value)} className="mt-1 min-h-11 w-full border border-input bg-background px-3 text-sm text-foreground"><option value="curated">Curated spotlight</option><option value="newest">Newest editions</option><option value="alpha">Title: A–Z</option></select>
+          <label className="block text-xs font-semibold text-muted-foreground">
+            Order by
+            <select
+              aria-label="Sort portfolio works"
+              value={sort}
+              onChange={(event) => setSort(event.target.value)}
+              className="mt-1.5 min-h-11 w-full rounded-xl border border-input bg-background px-3.5 text-sm text-foreground"
+            >
+              <option value="curated">Curated spotlight</option>
+              <option value="newest">Newest editions</option>
+              <option value="alpha">Title: A–Z</option>
+            </select>
           </label>
         </div>
-        <div className="mb-5 flex items-center justify-between gap-3"><p className="text-sm text-muted-foreground">{matchingWorks.length} works</p><button type="button" onClick={() => { setSearch(""); setCategory("all"); setSort("curated"); setLimit(8); }} className="text-xs font-semibold text-primary hover:underline">Clear filters</button></div>
+        <div className="mb-6 flex items-center justify-between gap-3">
+          <p className="text-sm text-muted-foreground">{matchingWorks.length} works</p>
+          <button
+            type="button"
+            onClick={() => {
+              setSearch("");
+              setCategory("all");
+              setSort("curated");
+              setLimit(8);
+            }}
+            className="text-xs font-semibold text-primary hover:underline"
+          >
+            Clear filters
+          </button>
+        </div>
         <WorksGrid products={matchingWorks.slice(0, limit)} />
-        {matchingWorks.length > limit && <div className="mt-10 text-center"><Button variant="outline" onClick={() => setLimit((current) => current + 8)}>Load more works</Button></div>}
+        {matchingWorks.length > limit && (
+          <div className="mt-12 text-center">
+            <Button variant="outline" onClick={() => setLimit((current) => current + 8)}>
+              Load more works
+            </Button>
+          </div>
+        )}
       </main>
     </>
   );
@@ -641,8 +1179,8 @@ function GalleryPage() {
   const { store, setLightboxItem } = useRudra();
   return (
     <>
-      <PageBanner eyebrow="From our studio" title="Heritage gallery" copy="Visual studies and process moments from our Kolhapur sculpture and heritage studio." />
-      <main className="mx-auto max-w-[1440px] px-4 py-10 sm:px-7 sm:py-14 lg:px-10">
+      <PageBanner eyebrow="From our studio" title="Gallery" image={RUDRA_IMAGES.bannerGallery} />
+      <main className="mx-auto max-w-[1440px] px-4 py-12 sm:px-7 sm:py-16 lg:px-10">
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {store.gallery.map((item, index) => (
             <button
@@ -650,14 +1188,21 @@ function GalleryPage() {
               type="button"
               onClick={() => setLightboxItem(item)}
               aria-label={`Inspect ${item.title}`}
-              className={`heritage-card group flex w-full overflow-hidden border border-border/80 bg-card p-2.5 shadow-product ${index === 0 ? "min-h-[280px] lg:col-span-2 lg:row-span-2 lg:min-h-[420px]" : "aspect-[4/3]"}`}
+              className={`heritage-card group flex w-full overflow-hidden rounded-2xl border border-primary/10 bg-white p-2.5 shadow-product ${index === 0 ? "min-h-[280px] lg:col-span-2 lg:row-span-2 lg:min-h-[430px]" : "aspect-[4/3]"}`}
             >
-              <span className="relative flex-1 overflow-hidden bg-muted">
+              <span className="relative flex-1 overflow-hidden rounded-xl bg-muted">
                 {item.image ? (
-                  <StoreImage src={item.image} alt={item.title} loading="lazy" className="size-full object-cover transition-transform duration-700 group-hover:scale-105" />
+                  <StoreImage
+                    src={item.image}
+                    alt={item.title}
+                    loading="lazy"
+                    className="size-full object-cover transition-transform duration-700 group-hover:scale-105"
+                  />
                 ) : (
                   <span className="flex size-full min-h-[210px] flex-col justify-between bg-charcoal p-6 text-left text-primary-foreground">
-                    <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-antique-gold">Folio {String(index + 1).padStart(2, "0")}</span>
+                    <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-antique-gold">
+                      Folio {String(index + 1).padStart(2, "0")}
+                    </span>
                     <span className="font-display text-2xl">{item.title}</span>
                   </span>
                 )}
@@ -671,18 +1216,267 @@ function GalleryPage() {
 }
 
 function AboutPage() {
-  const { store, navigate } = useRudra();
+  const { store, navigate, openInquiry } = useRudra();
+  const [slideIndex, setSlideIndex] = useState(0);
+  const studioSlides = [
+    { src: RUDRA_IMAGES.galleryCrimsonThroneStudy, label: "Showroom Ceremonial Display" },
+    { src: RUDRA_IMAGES.galleryArtisanElder, label: "Kolhapur Patina Finishing Desk" },
+    { src: RUDRA_IMAGES.frameWeaponryShadowbox, label: "Armoury Shadowbox Joinery" },
+    { src: RUDRA_IMAGES.galleryImperialGallery, label: "Foundry Bronze Inspection" },
+  ];
+  const missionCards = [
+    [
+      "spark",
+      "Our Mission",
+      "To honor India's architectural and warrior heritage through hand-sculpted bronzes, shadowbox wall frames, and historically grounded keepsakes crafted in Kolhapur.",
+    ],
+    [
+      "eye",
+      "Our Vision",
+      "To become the premier heritage art atelier bridging centuries-old Maratha craftsmanship with contemporary residential, corporate, and institutional interiors.",
+    ],
+    [
+      "shield",
+      "Craft Integrity",
+      "Every casting, carved teak frame molding, velvet mount, and mineral patina is finished by hand without mass-production shortcuts.",
+    ],
+  ];
+  const guildDisciplines = [
+    [
+      RUDRA_IMAGES.galleryArtisanElder,
+      store.settings.owner || "Satyajeet Arun Vaidya",
+      "Founder & Principal Curator",
+    ],
+    [RUDRA_IMAGES.galleryImperialGallery, "Foundry & Lost-Wax Guild", "Bronze & Antique Patina"],
+    [RUDRA_IMAGES.galleryGildedRelief, "Teak & Shadowbox Atelier", "Handcrafted Wall Frames"],
+    [
+      RUDRA_IMAGES.galleryMarathaArmoury,
+      "Ceremonial Armoury Studies",
+      "Historic Replica Finishing",
+    ],
+  ];
+  const benefits = [
+    [
+      "award",
+      "Sculpted in Kolhapur",
+      "Created inside our dedicated Kolhapur artisan workshop under senior supervision.",
+    ],
+    [
+      "layers",
+      "Bespoke Shadowbox Framing",
+      "Custom teakwood depth profiles, museum cotton-rag mats, and brass corner brackets.",
+    ],
+    [
+      "spark",
+      "Multi-Stage Patina Artistry",
+      "Hand-rubbed chiaroscuro bronze tones and subtle gold-leaf accents built to age gracefully.",
+    ],
+    [
+      "shield",
+      "Historical Authenticity",
+      "Every fort contour, Rajmudra motif, and hilt study draws from historical Maratha references.",
+    ],
+    [
+      "message",
+      "Personal Commission Care",
+      "Direct studio coordination for scales, pedestals, inscriptions, and space integration.",
+    ],
+    [
+      "check",
+      "Pan-India & Global Crating",
+      "Custom timber crating and white-glove dispatch for collectors and institutions.",
+    ],
+  ];
+  const highlights = [
+    "Hand-Finished Bronzes",
+    "Archival Cotton Matting",
+    "Seasoned Burhanpur Teak",
+    "Custom Patina Finishes",
+    "Velvet Display Caskets",
+    "Architectural Wall Mounts",
+    "Private Studio Appointments",
+    "Safe Insured Delivery",
+  ];
+
   return (
     <>
-      <PageBanner eyebrow="Our story" title="Crafted in Kolhapur, inspired by a legacy" copy={store.homepage.storyText} />
-      <StorySection />
-      <main className="mx-auto max-w-[1440px] px-4 py-14 sm:px-7 sm:py-20 lg:px-10">
-        <div className="grid gap-10 lg:grid-cols-[0.8fr_1fr] lg:gap-20">
-          <div><p className="text-xs font-semibold uppercase tracking-[0.16em] text-primary">The work we do</p><h2 className="mt-3 font-display text-3xl">Heritage art with a place in the present</h2></div>
-          <div className="space-y-5 text-sm leading-7 text-muted-foreground"><p>{store.settings.businessName} designs and crafts museum-grade Chhatrapati Shivaji Maharaj statues, historical replicas, traditional Maratha weaponry studies, mural frames, and customized heritage decor.</p><p>Founded by {store.settings.owner}, our Kolhapur studio brings together a deep respect for India's history and a careful eye for architectural and heirloom commissions.</p><p>Every commission is approached with care—from the first conversation about scale and finish to the final details that make a work belong in its setting.</p><Button onClick={() => navigate("/contact")}>Speak with our studio <Icon name="arrow" size={16} /></Button></div>
+      <section className="relative isolate flex min-h-[70vh] items-center justify-center overflow-hidden bg-charcoal text-center text-primary-foreground lg:min-h-[82vh]">
+        <StoreImage
+          src={RUDRA_IMAGES.galleryCrimsonThroneStudy}
+          alt="Rudra Arts Kolhapur studio ceremonial showcase"
+          className="animate-slow-zoom absolute inset-0 size-full object-cover object-center"
+        />
+        <div className="hero-overlay absolute inset-0" />
+        <div className="hero-top-scrim absolute inset-x-0 top-0 h-44" />
+        <div className="hero-vignette absolute inset-0" />
+        <div className="relative mx-auto max-w-4xl px-4 py-20 sm:px-7">
+          <p className="mb-4 text-xs font-semibold uppercase tracking-[0.26em] text-antique-gold">
+            ART · CRAFT · HERITAGE
+          </p>
+          <h1 className="font-display text-4xl font-bold leading-tight text-white sm:text-6xl lg:text-[68px]">
+            About <span className="italic text-antique-gold">Rudra Arts</span>
+          </h1>
+          <div className="mt-8 flex flex-wrap justify-center gap-3.5">
+            <Button
+              variant="primary"
+              onClick={() => openInquiry("Studio consultation & commission")}
+            >
+              Commission a piece <Icon name="arrow" size={16} />
+            </Button>
+            <Button variant="outlineLight" onClick={() => navigate("/portfolio")}>
+              Explore portfolio
+            </Button>
+          </div>
         </div>
-      </main>
-      <CraftsmanshipSection />
+      </section>
+
+      <section className="mx-auto max-w-[1440px] px-4 py-16 sm:px-7 sm:py-24 lg:px-10">
+        <div className="grid items-start gap-10 lg:grid-cols-2 lg:gap-14">
+          <div className="relative overflow-hidden rounded-3xl border border-primary/15 shadow-heritage lg:sticky lg:top-28">
+            <StoreImage
+              src={RUDRA_IMAGES.artisanCraft}
+              alt="Artisan finishing a Maratha bronze sculpture in Kolhapur"
+              className="h-[340px] w-full object-cover sm:h-[440px] lg:h-[520px]"
+            />
+            <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-charcoal/90 via-charcoal/40 to-transparent p-6 text-white">
+              <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-antique-gold">
+                Established in Kolhapur
+              </p>
+              <p className="mt-1 font-display text-2xl font-bold">
+                Crafting Living Heritage Since Day One
+              </p>
+            </div>
+          </div>
+          <div className="space-y-6">
+            {missionCards.map(([icon, heading, text]) => (
+              <article
+                key={heading}
+                className="glass-card heritage-card rounded-2xl p-6 shadow-product sm:p-8"
+              >
+                <span className="grid size-12 place-items-center rounded-xl bg-primary text-primary-foreground shadow-sm">
+                  <Icon name={icon} size={20} />
+                </span>
+                <h2 className="mt-5 font-display text-2xl font-bold text-foreground">{heading}</h2>
+                <p className="mt-3 text-sm leading-7 text-muted-foreground sm:text-[15px]">
+                  {text}
+                </p>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="bg-gallery-glow relative overflow-hidden border-y border-border/70">
+        <div
+          className="pointer-events-none absolute -right-24 top-10 size-72 rounded-full bg-primary/10 blur-3xl"
+          aria-hidden="true"
+        />
+        <div className="relative mx-auto max-w-[1440px] px-4 py-16 sm:px-7 sm:py-24 lg:px-10">
+          <SectionHeading
+            eyebrow="Meet our atelier"
+            title="Curated by"
+            accent="Master Artisans"
+            copy="Founded by Satyajeet Arun Vaidya in Kolhapur, bringing sculptors, frame-makers, and patina specialists under one roof."
+            align="center"
+            divider
+          />
+          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            {guildDisciplines.map(([img, name, role]) => (
+              <div key={name} className="group text-center">
+                <div className="aspect-[4/5] overflow-hidden rounded-2xl border border-primary/15 bg-card shadow-heritage">
+                  <StoreImage
+                    src={img}
+                    alt={name}
+                    loading="lazy"
+                    className="size-full object-cover object-top transition-transform duration-700 group-hover:scale-105"
+                  />
+                </div>
+                <h3 className="mt-4 font-display text-xl font-bold text-foreground">{name}</h3>
+                <p className="mt-1 text-xs font-semibold uppercase tracking-[0.14em] text-primary">
+                  {role}
+                </p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-[1440px] px-4 py-16 sm:px-7 sm:py-24 lg:px-10">
+        <SectionHeading
+          eyebrow="Why choose Rudra Arts"
+          title="Details Shaped for"
+          accent="Legacy"
+          copy="Six standards guiding every bronze statue, teak shadowbox frame, and ceremonial replica."
+          align="center"
+          divider
+        />
+        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {benefits.map(([icon, heading, copy]) => (
+            <div
+              key={heading}
+              className="glass-card heritage-card rounded-2xl p-6 shadow-product sm:p-7"
+            >
+              <span className="grid size-11 place-items-center rounded-xl bg-primary text-primary-foreground shadow-sm">
+                <Icon name={icon} size={18} />
+              </span>
+              <h3 className="mt-5 font-display text-xl font-bold text-foreground">{heading}</h3>
+              <p className="mt-2.5 text-sm leading-6 text-muted-foreground">{copy}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section className="bg-gallery-glow border-t border-border/70">
+        <div className="mx-auto grid max-w-[1440px] items-center gap-12 px-4 py-16 sm:px-7 sm:py-24 lg:grid-cols-2 lg:px-10">
+          <div>
+            <SectionHeading
+              eyebrow="Kolhapur workshop"
+              title="Inside Our"
+              accent="Creative Space"
+              copy="Located on 13th Lane, Rajarampuri in Kolhapur, our studio pairs sculptural clay & wax sculpting desks with precision woodworking and archival framing benches."
+            />
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              {highlights.map((label) => (
+                <div
+                  key={label}
+                  className="glass-card flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium text-foreground shadow-xs"
+                >
+                  <span className="size-2 shrink-0 rounded-full bg-primary" aria-hidden="true" />
+                  <span>{label}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+          <div className="relative overflow-hidden rounded-3xl bg-charcoal shadow-heritage">
+            <div className="relative aspect-[4/3] overflow-hidden">
+              <StoreImage
+                src={studioSlides[slideIndex].src}
+                alt={studioSlides[slideIndex].label}
+                className="size-full object-cover"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-charcoal/85 via-transparent to-transparent" />
+              <div className="absolute inset-x-0 bottom-0 flex items-center justify-between gap-4 p-5 text-white">
+                <p className="font-display text-lg font-semibold">
+                  {studioSlides[slideIndex].label}
+                </p>
+                <div className="flex items-center gap-1.5">
+                  {studioSlides.map((slide, idx) => (
+                    <button
+                      key={slide.label}
+                      type="button"
+                      aria-label={`View studio slide ${idx + 1}`}
+                      onClick={() => setSlideIndex(idx)}
+                      className={`h-2 rounded-full transition-all ${idx === slideIndex ? "w-7 bg-primary" : "w-2 bg-white/45 hover:bg-white/75"}`}
+                    />
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <CustomOrderSection />
     </>
   );
 }
@@ -704,7 +1498,33 @@ function InquiryForm({ subject = "General enquiry", showTypeTabs = false, onClos
     setSent(true);
     event.currentTarget.reset();
   }
-  if (sent) return <div role="status" className="border border-antique-gold bg-sand/50 p-6"><p className="font-display text-2xl">Thank you for reaching out.</p><p className="mt-2 text-sm leading-6 text-muted-foreground">Our Kolhapur studio has received your message and will be in touch.</p><div className="mt-5 flex flex-wrap gap-2"><Button variant="outline" onClick={() => setSent(false)}>Send another message</Button>{onClose && <Button variant="ghost" onClick={onClose}>Close</Button>}</div></div>;
+  if (sent) {
+    return (
+      <div
+        role="status"
+        className="rounded-2xl border border-antique-gold/40 bg-white p-6 shadow-xs sm:p-7"
+      >
+        <div className="mb-3 inline-flex size-10 items-center justify-center rounded-full border border-antique-gold/40 bg-sand/70 text-primary">
+          <Icon name="check" size={18} />
+        </div>
+        <p className="font-display text-2xl text-foreground">Thank you for reaching out.</p>
+        <p className="mt-2 text-sm leading-6 text-muted-foreground">
+          Our Kolhapur studio has received your message and will be in touch.
+        </p>
+        <div className="mt-5 flex flex-wrap gap-2.5">
+          <Button variant="outline" onClick={() => setSent(false)}>
+            Send another message
+          </Button>
+          {onClose && (
+            <Button variant="ghost" onClick={onClose}>
+              Close
+            </Button>
+          )}
+        </div>
+      </div>
+    );
+  }
+  const hasSpecificSubject = selectedSubject && selectedSubject !== "General enquiry";
   return (
     <form onSubmit={submit} className="grid gap-4 sm:grid-cols-2">
       {showTypeTabs && (
@@ -714,19 +1534,71 @@ function InquiryForm({ subject = "General enquiry", showTypeTabs = false, onClos
               key={type}
               type="button"
               onClick={() => setSelectedSubject(type)}
-              className={`border px-3 py-1.5 text-xs font-semibold transition-colors ${selectedSubject === type ? "border-primary bg-primary text-primary-foreground" : "border-border bg-background text-foreground hover:border-antique-gold"}`}
+              className={`rounded-full border px-4 py-1.5 text-xs font-semibold transition-all ${selectedSubject === type ? "border-primary bg-primary text-primary-foreground shadow-xs" : "border-[#DFD6C7] bg-white text-foreground hover:border-antique-gold"}`}
             >
               {type}
             </button>
           ))}
         </div>
       )}
-      <label className="text-xs font-semibold">Your name<input required name="name" autoComplete="name" className="mt-1.5 min-h-11 w-full border border-input bg-background px-3 text-sm font-normal" /></label>
-      <label className="text-xs font-semibold">Email address<input required type="email" name="email" autoComplete="email" className="mt-1.5 min-h-11 w-full border border-input bg-background px-3 text-sm font-normal" /></label>
-      <label className="text-xs font-semibold">Phone number<input required type="tel" name="phone" autoComplete="tel" className="mt-1.5 min-h-11 w-full border border-input bg-background px-3 text-sm font-normal" /></label>
-      <label className="text-xs font-semibold">Subject / Creation<input required name="subject" value={selectedSubject} onChange={(event) => setSelectedSubject(event.target.value)} className="mt-1.5 min-h-11 w-full border border-input bg-background px-3 text-sm font-normal" /></label>
-      <label className="text-xs font-semibold sm:col-span-2">How can we help?<textarea required name="message" rows="4" className="mt-1.5 w-full border border-input bg-background px-3 py-3 text-sm font-normal" /></label>
-      <div className="sm:col-span-2"><Button type="submit">Send enquiry <Icon name="arrow" size={16} /></Button></div>
+      <label className="block text-xs font-semibold uppercase tracking-[0.06em] text-foreground/85">
+        Your name
+        <input
+          required
+          name="name"
+          autoComplete="name"
+          placeholder="e.g., Aarav Deshpande"
+          className="mt-1.5 min-h-11 w-full rounded-xl border border-[#DFD6C7] bg-white px-3.5 text-sm font-normal text-foreground outline-none transition placeholder:text-muted-foreground/55 focus:border-primary focus:ring-2 focus:ring-primary/15"
+        />
+      </label>
+      <label className="block text-xs font-semibold uppercase tracking-[0.06em] text-foreground/85">
+        Email address
+        <input
+          required
+          type="email"
+          name="email"
+          autoComplete="email"
+          placeholder="you@example.com"
+          className="mt-1.5 min-h-11 w-full rounded-xl border border-[#DFD6C7] bg-white px-3.5 text-sm font-normal text-foreground outline-none transition placeholder:text-muted-foreground/55 focus:border-primary focus:ring-2 focus:ring-primary/15"
+        />
+      </label>
+      <label className="block text-xs font-semibold uppercase tracking-[0.06em] text-foreground/85">
+        Phone number
+        <input
+          required
+          type="tel"
+          name="phone"
+          autoComplete="tel"
+          placeholder="+91 98..."
+          className="mt-1.5 min-h-11 w-full rounded-xl border border-[#DFD6C7] bg-white px-3.5 text-sm font-normal text-foreground outline-none transition placeholder:text-muted-foreground/55 focus:border-primary focus:ring-2 focus:ring-primary/15"
+        />
+      </label>
+      <label className="block text-xs font-semibold uppercase tracking-[0.06em] text-foreground/85">
+        Subject / Creation
+        <input
+          required
+          name="subject"
+          value={selectedSubject}
+          onChange={(event) => setSelectedSubject(event.target.value)}
+          className={`mt-1.5 min-h-11 w-full rounded-xl border px-3.5 text-sm outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/15 ${hasSpecificSubject ? "border-antique-gold/60 bg-[#FDF8EE] font-medium text-foreground" : "border-[#DFD6C7] bg-white font-normal text-foreground"}`}
+        />
+      </label>
+      <label className="block text-xs font-semibold uppercase tracking-[0.06em] text-foreground/85 sm:col-span-2">
+        How can we help?
+        <textarea
+          required
+          name="message"
+          rows="4"
+          placeholder="Share dimensions, placement, finish preferences, or timeline notes..."
+          className="mt-1.5 w-full rounded-xl border border-[#DFD6C7] bg-white px-3.5 py-3 text-sm font-normal text-foreground outline-none transition placeholder:text-muted-foreground/55 focus:border-primary focus:ring-2 focus:ring-primary/15"
+        />
+      </label>
+      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border/70 pt-3 sm:col-span-2">
+        <Button type="submit" className="shadow-[0_10px_24px_-8px_rgba(158,27,50,0.45)]">
+          Send enquiry <Icon name="arrow" size={16} />
+        </Button>
+        <span className="text-xs text-muted-foreground">Personal studio reply within 24 hours</span>
+      </div>
     </form>
   );
 }
@@ -743,22 +1615,54 @@ function ContactPage() {
   const { whatsappUrl, telUrl } = buildContactLinks(store.settings);
   return (
     <>
-      <PageBanner eyebrow="Talk with our studio" title="Contact Rudra Arts" copy="Whether you have a question about a work in our portfolio or a vision for a custom commission, our team would be glad to hear from you." />
+      <PageBanner
+        eyebrow="Talk with our studio"
+        title="Contact"
+        accent="Rudra Arts"
+        image={RUDRA_IMAGES.bannerContact}
+      />
       <main className="mx-auto grid max-w-[1440px] gap-10 px-4 py-10 sm:px-7 sm:py-14 lg:grid-cols-[0.72fr_1.28fr] lg:gap-16 lg:px-10">
         <aside className="space-y-6">
           <div className="border border-border/80 bg-card p-6 shadow-product">
-            <p className="text-xs font-semibold uppercase tracking-[0.15em] text-primary">Visit or call</p>
+            <p className="text-xs font-semibold uppercase tracking-[0.15em] text-primary">
+              Visit or call
+            </p>
             <h2 className="mt-3 font-display text-2xl">{store.settings.businessName}</h2>
             <p className="mt-3 text-sm leading-6 text-muted-foreground">{store.settings.address}</p>
             <div className="mt-5 space-y-3 border-t border-border pt-5">
-              <a href={telUrl} className="flex items-center gap-3 text-sm hover:text-primary"><Icon name="phone" size={17} className="text-antique-gold" />{store.settings.phone}</a>
-              <a href={whatsappUrl} target="_blank" rel="noreferrer" className="flex items-center gap-3 text-sm hover:text-primary"><Icon name="whatsapp" size={17} className="text-[#25d366]" />Chat on WhatsApp</a>
-              <a href={`mailto:${store.settings.email}`} className="flex items-center gap-3 break-all text-sm hover:text-primary"><Icon name="mail" size={17} className="text-antique-gold" />{store.settings.email}</a>
+              <a href={telUrl} className="flex items-center gap-3 text-sm hover:text-primary">
+                <Icon name="phone" size={17} className="text-antique-gold" />
+                {store.settings.phone}
+              </a>
+              <a
+                href={whatsappUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="flex items-center gap-3 text-sm hover:text-primary"
+              >
+                <Icon name="whatsapp" size={17} className="text-[#25d366]" />
+                Chat on WhatsApp
+              </a>
+              <a
+                href={`mailto:${store.settings.email}`}
+                className="flex items-center gap-3 break-all text-sm hover:text-primary"
+              >
+                <Icon name="mail" size={17} className="text-antique-gold" />
+                {store.settings.email}
+              </a>
             </div>
-            <p className="mt-5 border-t border-border pt-4 text-xs text-muted-foreground">{store.settings.businessHours}</p>
+            <p className="mt-5 border-t border-border pt-4 text-xs text-muted-foreground">
+              {store.settings.businessHours}
+            </p>
           </div>
         </aside>
-        <section className="border border-border/80 bg-card p-5 shadow-product sm:p-8"><p className="mb-2 text-xs font-semibold uppercase tracking-[0.14em] text-primary">Send us a message</p><h2 className="mb-6 font-display text-2xl">Start a conversation</h2><InquiryForm key={subject} subject={subject} showTypeTabs /></section>
+        <section className="border border-border/80 bg-card p-5 shadow-product sm:p-8">
+          <p className="mb-2 text-xs font-semibold uppercase tracking-[0.14em] text-primary">
+            Send us a message
+          </p>
+          <h2 className="mb-6 font-display text-2xl">Start a conversation</h2>
+          <InquiryForm key={subject} subject={subject} showTypeTabs />
+        </section>
       </main>
     </>
   );
@@ -767,60 +1671,178 @@ function ContactPage() {
 function WorkDetailPage({ product }) {
   const { store, navigate, openInquiry } = useRudra();
   const [image, setImage] = useState(product?.image || "");
-  if (!product) return <EmptyState title="This creation is not available" actionLabel="Return to portfolio" action={() => navigate("/portfolio")} />;
-  const sameCategory = store.products.filter((item) => item.id !== product.id && item.category === product.category).slice(0, 4);
-  const related = sameCategory.length > 0 ? sameCategory : store.products.filter((item) => item.id !== product.id && item.featured).slice(0, 4);
-  const images = Array.from(new Set((product.images?.length ? product.images : [product.image]).filter(Boolean)));
-  const { whatsappUrl } = buildContactLinks(store.settings, `Namaskar! I would like to enquire about "${product.name}" from your portfolio.`);
+  if (!product)
+    return (
+      <EmptyState
+        title="This creation is not available"
+        actionLabel="Return to portfolio"
+        action={() => navigate("/portfolio")}
+      />
+    );
+  const sameCategory = store.products
+    .filter((item) => item.id !== product.id && item.category === product.category)
+    .slice(0, 4);
+  const related =
+    sameCategory.length > 0
+      ? sameCategory
+      : store.products.filter((item) => item.id !== product.id && item.featured).slice(0, 4);
+  const images = Array.from(
+    new Set((product.images?.length ? product.images : [product.image]).filter(Boolean)),
+  );
+  const { whatsappUrl } = buildContactLinks(
+    store.settings,
+    `Namaskar! I would like to enquire about "${product.name}" from your portfolio.`,
+  );
   return (
     <>
       <main className="mx-auto max-w-[1440px] px-4 py-8 sm:px-7 sm:py-12 lg:px-10">
-        <p className="mb-7 text-xs text-muted-foreground"><InternalLink to="/portfolio" className="hover:text-primary">Portfolio</InternalLink><span className="px-2">/</span>{product.name}</p>
+        <p className="mb-7 text-xs text-muted-foreground">
+          <InternalLink to="/portfolio" className="hover:text-primary">
+            Portfolio
+          </InternalLink>
+          <span className="px-2">/</span>
+          {product.name}
+        </p>
         <div className="grid gap-8 lg:grid-cols-2 lg:gap-14">
-          <div className={`grid gap-3 lg:sticky lg:top-24 lg:h-fit ${images.length > 1 ? "sm:grid-cols-[76px_1fr]" : ""}`}>
-            {images.length > 1 && <div className="order-2 flex gap-2 overflow-auto sm:order-1 sm:flex-col">{images.map((src, index) => <button key={`${src}-${index}`} type="button" onClick={() => setImage(src)} aria-label={`View creation image ${index + 1}`} className={`size-[68px] shrink-0 overflow-hidden border transition-all duration-300 ${image === src ? "border-primary ring-1 ring-antique-gold/60" : "border-border hover:border-antique-gold"}`}><StoreImage src={src} alt="" className="size-full object-cover" /></button>)}</div>}
-            <div className={`image-lift aspect-square overflow-hidden border border-border/80 bg-sand/30 shadow-heritage ${images.length > 1 ? "order-1 sm:order-2" : ""}`}><StoreImage src={image || product.image} alt={product.name} className="size-full object-cover" /></div>
+          <div
+            className={`grid gap-3 lg:sticky lg:top-24 lg:h-fit ${images.length > 1 ? "sm:grid-cols-[76px_1fr]" : ""}`}
+          >
+            {images.length > 1 && (
+              <div className="order-2 flex gap-2 overflow-auto sm:order-1 sm:flex-col">
+                {images.map((src, index) => (
+                  <button
+                    key={`${src}-${index}`}
+                    type="button"
+                    onClick={() => setImage(src)}
+                    aria-label={`View creation image ${index + 1}`}
+                    className={`size-[68px] shrink-0 overflow-hidden border transition-all duration-300 ${image === src ? "border-primary ring-1 ring-antique-gold/60" : "border-border hover:border-antique-gold"}`}
+                  >
+                    <StoreImage src={src} alt="" className="size-full object-cover" />
+                  </button>
+                ))}
+              </div>
+            )}
+            <div
+              className={`image-lift aspect-square overflow-hidden border border-border/80 bg-sand/30 shadow-heritage ${images.length > 1 ? "order-1 sm:order-2" : ""}`}
+            >
+              <StoreImage
+                src={image || product.image}
+                alt={product.name}
+                className="size-full object-cover"
+              />
+            </div>
           </div>
           <div className="py-2">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-primary">{store.categories.find((item) => item.id === product.category)?.name || "Heritage collection"}</p>
-              <span className="border border-antique-gold/60 bg-sand/40 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-foreground">Commission & Custom Scales</span>
+              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-primary">
+                {store.categories.find((item) => item.id === product.category)?.name ||
+                  "Heritage collection"}
+              </p>
+              <span className="border border-antique-gold/60 bg-sand/40 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-foreground">
+                Commission & Custom Scales
+              </span>
             </div>
             <h1 className="mt-3 font-display text-3xl leading-tight sm:text-4xl">{product.name}</h1>
             <p className="mt-5 text-sm leading-7 text-muted-foreground">{product.description}</p>
             <div className="mt-7 flex flex-wrap items-center gap-3">
-              <Button variant="primary" onClick={() => openInquiry(product.name)}><Icon name="message" size={16} />Enquire about this work</Button>
-              <Button variant="outline" onClick={() => navigate(`/portfolio?category=${encodeURIComponent(product.category)}`)}>Explore collection <Icon name="arrow" size={16} /></Button>
+              <Button variant="primary" onClick={() => openInquiry(product.name)}>
+                <Icon name="message" size={16} />
+                Enquire about this work
+              </Button>
+              <Button
+                variant="outline"
+                onClick={() =>
+                  navigate(`/portfolio?category=${encodeURIComponent(product.category)}`)
+                }
+              >
+                Explore collection <Icon name="arrow" size={16} />
+              </Button>
             </div>
             <div className="mt-6 grid gap-3 border border-border/80 bg-sand/35 p-4 text-xs sm:grid-cols-2">
-              <p className="flex items-center gap-2 text-foreground"><Icon name="shield" size={15} className="shrink-0 text-primary" />Bespoke dimensions available</p>
-              <p className="flex items-center gap-2 text-foreground"><Icon name="award" size={15} className="shrink-0 text-primary" />Hand-finished in Kolhapur</p>
+              <p className="flex items-center gap-2 text-foreground">
+                <Icon name="shield" size={15} className="shrink-0 text-primary" />
+                Bespoke dimensions available
+              </p>
+              <p className="flex items-center gap-2 text-foreground">
+                <Icon name="award" size={15} className="shrink-0 text-primary" />
+                Hand-finished in Kolhapur
+              </p>
             </div>
             <div className="mt-8 border-t border-border pt-5">
               <h2 className="font-display text-xl">Work specifications</h2>
-              <dl className="mt-4 grid grid-cols-[115px_1fr] gap-x-4 gap-y-3 text-sm"><dt className="text-muted-foreground">Material</dt><dd>{product.material || "Made to brief"}</dd><dt className="text-muted-foreground">Dimensions</dt><dd>{product.dimensions || "Made to order"}</dd><dt className="text-muted-foreground">Weight</dt><dd>{product.weight || "Varies by commission"}</dd><dt className="text-muted-foreground">Craft Notes</dt><dd>{product.specifications || "Hand-finished by our artisans."}</dd></dl>
+              <dl className="mt-4 grid grid-cols-[115px_1fr] gap-x-4 gap-y-3 text-sm">
+                <dt className="text-muted-foreground">Material</dt>
+                <dd>{product.material || "Made to brief"}</dd>
+                <dt className="text-muted-foreground">Dimensions</dt>
+                <dd>{product.dimensions || "Made to order"}</dd>
+                <dt className="text-muted-foreground">Weight</dt>
+                <dd>{product.weight || "Varies by commission"}</dd>
+                <dt className="text-muted-foreground">Craft Notes</dt>
+                <dd>{product.specifications || "Hand-finished by our artisans."}</dd>
+              </dl>
             </div>
-            <a href={whatsappUrl} target="_blank" rel="noreferrer" className="mt-6 inline-flex items-center gap-2 text-xs font-semibold text-primary hover:underline">
-              <Icon name="whatsapp" size={16} className="text-[#25d366]" />Have a question? Ask our studio on WhatsApp
+            <a
+              href={whatsappUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="mt-6 inline-flex items-center gap-2 text-xs font-semibold text-primary hover:underline"
+            >
+              <Icon name="whatsapp" size={16} className="text-[#25d366]" />
+              Have a question? Ask our studio on WhatsApp
             </a>
           </div>
         </div>
       </main>
-      {related.length > 0 && <section className="border-t border-border/70 bg-sand/35"><div className="mx-auto max-w-[1440px] px-4 py-12 sm:px-7 lg:px-10"><SectionHeading eyebrow="Continue exploring" title="Related works" /><WorksGrid products={related} /></div></section>}
+      {related.length > 0 && (
+        <section className="border-t border-border/70 bg-sand/35">
+          <div className="mx-auto max-w-[1440px] px-4 py-12 sm:px-7 lg:px-10">
+            <SectionHeading eyebrow="Continue exploring" title="Related works" />
+            <WorksGrid products={related} />
+          </div>
+        </section>
+      )}
     </>
   );
 }
 
 function EmptyState({ title, actionLabel, action, secondaryTo, secondaryLabel }) {
-  return <div className="mx-auto flex min-h-[55vh] max-w-xl flex-col items-center justify-center px-4 py-14 text-center"><span className="grid size-14 place-items-center border border-antique-gold bg-card text-primary shadow-product"><Icon name="crest" size={26} /></span><h1 className="mt-5 font-display text-3xl">{title}</h1><p className="mt-3 text-sm leading-6 text-muted-foreground">Explore our handcrafted portfolio or speak directly with our Kolhapur studio.</p><div className="mt-6 flex flex-wrap justify-center gap-3">{action && <Button onClick={action}>{actionLabel || "Continue"}</Button>}{secondaryTo && <InternalLink to={secondaryTo} className="inline-flex min-h-11 items-center border border-primary px-5 text-sm font-semibold text-primary transition-colors hover:bg-primary hover:text-primary-foreground">{secondaryLabel}</InternalLink>}</div></div>;
+  return (
+    <div className="mx-auto flex min-h-[55vh] max-w-xl flex-col items-center justify-center px-4 py-14 text-center">
+      <span className="grid size-14 place-items-center border border-antique-gold bg-card text-primary shadow-product">
+        <Icon name="crest" size={26} />
+      </span>
+      <h1 className="mt-5 font-display text-3xl">{title}</h1>
+      <p className="mt-3 text-sm leading-6 text-muted-foreground">
+        Explore our handcrafted portfolio or speak directly with our Kolhapur studio.
+      </p>
+      <div className="mt-6 flex flex-wrap justify-center gap-3">
+        {action && <Button onClick={action}>{actionLabel || "Continue"}</Button>}
+        {secondaryTo && (
+          <InternalLink
+            to={secondaryTo}
+            className="inline-flex min-h-11 items-center border border-primary px-5 text-sm font-semibold text-primary transition-colors hover:bg-primary hover:text-primary-foreground"
+          >
+            {secondaryLabel}
+          </InternalLink>
+        )}
+      </div>
+    </div>
+  );
 }
 
-function buildContactLinks(settings = {}, customMessage = "Namaskar! I would like to enquire about Rudra Arts And Handicrafts creations.") {
+function buildContactLinks(
+  settings = {},
+  customMessage = "Namaskar! I would like to enquire about Rudra Arts And Handicrafts creations.",
+) {
   const phoneRaw = String(settings.phone || "8400456555").trim();
   const phoneDigits = phoneRaw.replace(/\D/g, "");
-  const whatsappSource = String(settings.whatsapp || phoneDigits || "918400456555").replace(/\D/g, "");
+  const whatsappSource = String(settings.whatsapp || phoneDigits || "918400456555").replace(
+    /\D/g,
+    "",
+  );
   const whatsappDigits = whatsappSource.length === 10 ? `91${whatsappSource}` : whatsappSource;
-  const instagramUrl = String(settings.instagram || "").trim() || "https://www.instagram.com/rudra_arts.kolhapur/";
+  const instagramUrl =
+    String(settings.instagram || "").trim() || "https://www.instagram.com/rudra_arts.kolhapur/";
   const facebookUrl = String(settings.facebook || "").trim();
   const whatsappUrl = `https://wa.me/${whatsappDigits}?text=${encodeURIComponent(customMessage)}`;
   const telUrl = `tel:${phoneDigits.length === 10 ? `+91${phoneDigits}` : phoneRaw}`;
@@ -829,38 +1851,149 @@ function buildContactLinks(settings = {}, customMessage = "Namaskar! I would lik
 
 function StoreFooter() {
   const { store, navigate } = useRudra();
-  const links = [["/portfolio", "Portfolio"], ["/collections", "Collections"], ["/gallery", "Heritage gallery"], ["/testimonials", "Testimonials"], ["/about", "Our story"], ["/contact", "Contact us"]];
-  const categories = [...store.categories].sort((a, b) => Number(a.order) - Number(b.order)).slice(0, 6);
-  const { phoneRaw, instagramUrl, facebookUrl, whatsappUrl, telUrl } = buildContactLinks(store.settings);
+  const links = [
+    ["/portfolio", "Portfolio"],
+    ["/collections", "Collections"],
+    ["/gallery", "Gallery"],
+    ["/testimonials", "Testimonials"],
+    ["/about", "Our story"],
+    ["/contact", "Contact us"],
+  ];
+  const categories = [...store.categories]
+    .sort((a, b) => Number(a.order) - Number(b.order))
+    .slice(0, 6);
+  const { phoneRaw, instagramUrl, facebookUrl, whatsappUrl, telUrl } = buildContactLinks(
+    store.settings,
+  );
 
   return (
-    <footer className="bg-charcoal text-primary-foreground">
-      <div className="mx-auto grid max-w-[1440px] gap-10 px-4 py-14 sm:px-7 md:grid-cols-2 lg:grid-cols-[1.35fr_0.75fr_0.85fr_1.15fr] lg:px-10">
+    <footer className="border-t-2 border-t-primary bg-charcoal text-primary-foreground">
+      <div className="mx-auto grid max-w-[1440px] gap-10 px-4 py-16 sm:px-7 md:grid-cols-2 lg:grid-cols-[1.35fr_0.75fr_0.85fr_1.15fr] lg:px-10">
         <div>
-          <div className="flex items-center gap-3"><span className="grid size-11 place-items-center border border-antique-gold"><Icon name="crest" size={24} className="text-antique-gold" /></span><div><p className="font-display text-lg">Rudra Arts</p><p className="text-[10px] tracking-[0.16em] text-primary-foreground/65">AND HANDICRAFTS</p></div></div>
-          <p className="mt-5 max-w-sm text-sm leading-6 text-primary-foreground/75">{store.settings.footerDescription}</p>
-          <div className="mt-5 flex flex-wrap items-center gap-2.5">
-            <a href={instagramUrl} target="_blank" rel="noreferrer" aria-label="Instagram" title="Instagram" className="fab fab-ig !h-10 !w-10">
+          <div className="flex items-center gap-3">
+            <span className="grid size-11 place-items-center rounded-full border border-antique-gold/70 bg-white/5">
+              <Icon name="crest" size={22} className="text-antique-gold" />
+            </span>
+            <div>
+              <p className="font-display text-xl font-bold">
+                Rudra <span className="text-antique-gold">Arts</span>
+              </p>
+              <p className="text-[9.5px] tracking-[0.18em] text-white/65">ART · CRAFT · HERITAGE</p>
+            </div>
+          </div>
+          <div className="mt-4 flex items-center gap-2" aria-hidden="true">
+            <span className="h-px w-8 bg-white/20" />
+            <span className="size-1.5 rounded-full bg-primary" />
+            <span className="h-px w-8 bg-white/20" />
+          </div>
+          <p className="mt-4 max-w-sm text-sm leading-6 text-white/75">
+            {store.settings.footerDescription}
+          </p>
+          <div className="mt-6 flex flex-wrap items-center gap-2.5">
+            <a
+              href={instagramUrl}
+              target="_blank"
+              rel="noreferrer"
+              aria-label="Instagram"
+              title="Instagram"
+              className="fab fab-ig !h-10 !w-10"
+            >
               <Icon name="instagram" size={18} />
             </a>
-            <a href={whatsappUrl} target="_blank" rel="noreferrer" aria-label="WhatsApp" title="WhatsApp" className="fab fab-wa !h-10 !w-10">
+            <a
+              href={whatsappUrl}
+              target="_blank"
+              rel="noreferrer"
+              aria-label="WhatsApp"
+              title="WhatsApp"
+              className="fab fab-wa !h-10 !w-10"
+            >
               <Icon name="whatsapp" size={18} />
             </a>
-            <a href={telUrl} aria-label={`Call studio at ${phoneRaw}`} title={`Call ${phoneRaw}`} className="fab fab-call !h-10 !w-10">
+            <a
+              href={telUrl}
+              aria-label={`Call studio at ${phoneRaw}`}
+              title={`Call ${phoneRaw}`}
+              className="fab fab-call !h-10 !w-10"
+            >
               <Icon name="phoneFill" size={17} />
             </a>
             {facebookUrl && (
-              <a href={facebookUrl} target="_blank" rel="noreferrer" aria-label="Facebook" title="Facebook" className="fab fab-fb !h-10 !w-10">
+              <a
+                href={facebookUrl}
+                target="_blank"
+                rel="noreferrer"
+                aria-label="Facebook"
+                title="Facebook"
+                className="fab fab-fb !h-10 !w-10"
+              >
                 <Icon name="facebook" size={18} />
               </a>
             )}
           </div>
         </div>
-        <div><h2 className="text-xs font-semibold uppercase tracking-[0.16em] text-antique-gold">Explore</h2><nav className="mt-4 grid gap-3">{links.map(([to, label]) => <InternalLink key={to} to={to} className="text-sm text-primary-foreground/75 transition hover:text-antique-gold">{label}</InternalLink>)}</nav></div>
-        <div><h2 className="text-xs font-semibold uppercase tracking-[0.16em] text-antique-gold">Collections</h2><nav className="mt-4 grid gap-3">{categories.map((cat) => <InternalLink key={cat.id} to={`/portfolio?category=${encodeURIComponent(cat.id)}`} className="text-sm text-primary-foreground/75 transition hover:text-antique-gold">{cat.shortName || cat.name}</InternalLink>)}</nav></div>
-        <div><h2 className="text-xs font-semibold uppercase tracking-[0.16em] text-antique-gold">Visit our studio</h2><address className="mt-4 space-y-3 not-italic text-sm leading-6 text-primary-foreground/75"><p>{store.settings.address}</p><a className="block hover:text-antique-gold" href={telUrl}>{store.settings.phone}</a><a className="block break-all hover:text-antique-gold" href={`mailto:${store.settings.email}`}>{store.settings.email}</a></address></div>
+        <div>
+          <h2 className="text-xs font-semibold uppercase tracking-[0.2em] text-antique-gold">
+            Explore
+          </h2>
+          <nav className="mt-4 grid gap-3">
+            {links.map(([to, label]) => (
+              <InternalLink
+                key={to}
+                to={to}
+                className="text-sm text-white/75 transition hover:text-antique-gold"
+              >
+                {label}
+              </InternalLink>
+            ))}
+          </nav>
+        </div>
+        <div>
+          <h2 className="text-xs font-semibold uppercase tracking-[0.2em] text-antique-gold">
+            Collections
+          </h2>
+          <nav className="mt-4 grid gap-3">
+            {categories.map((cat) => (
+              <InternalLink
+                key={cat.id}
+                to={`/portfolio?category=${encodeURIComponent(cat.id)}`}
+                className="text-sm text-white/75 transition hover:text-antique-gold"
+              >
+                {cat.shortName || cat.name}
+              </InternalLink>
+            ))}
+          </nav>
+        </div>
+        <div>
+          <h2 className="text-xs font-semibold uppercase tracking-[0.2em] text-antique-gold">
+            Visit our studio
+          </h2>
+          <address className="mt-4 space-y-3 not-italic text-sm leading-6 text-white/75">
+            <p>{store.settings.address}</p>
+            <a className="block hover:text-antique-gold" href={telUrl}>
+              {store.settings.phone}
+            </a>
+            <a
+              className="block break-all hover:text-antique-gold"
+              href={`mailto:${store.settings.email}`}
+            >
+              {store.settings.email}
+            </a>
+          </address>
+        </div>
       </div>
-      <div className="border-t border-primary-foreground/15"><div className="mx-auto flex max-w-[1440px] flex-col gap-3 px-4 py-4 text-[10px] text-primary-foreground/55 sm:flex-row sm:items-center sm:justify-between sm:px-7 lg:px-10"><p>{store.settings.copyright}</p><button type="button" onClick={() => navigate("/admin/login")} className="w-fit text-primary-foreground/55 underline-offset-2 hover:text-antique-gold hover:underline">Studio login</button></div></div>
+      <div className="border-t border-white/10">
+        <div className="mx-auto flex max-w-[1440px] flex-col gap-3 px-4 py-5 text-[11px] text-white/55 sm:flex-row sm:items-center sm:justify-between sm:px-7 lg:px-10">
+          <p>{store.settings.copyright}</p>
+          <button
+            type="button"
+            onClick={() => navigate("/admin/login")}
+            className="w-fit text-white/55 underline-offset-2 hover:text-antique-gold hover:underline"
+          >
+            Studio login
+          </button>
+        </div>
+      </div>
     </footer>
   );
 }
@@ -868,7 +2001,9 @@ function StoreFooter() {
 function GalleryLightbox() {
   const { store, lightboxItem, setLightboxItem, navigate, openInquiry } = useRudra();
   const entries = store.gallery;
-  const activeIndex = lightboxItem ? entries.findIndex((entry) => entry.id === lightboxItem.id) : -1;
+  const activeIndex = lightboxItem
+    ? entries.findIndex((entry) => entry.id === lightboxItem.id)
+    : -1;
 
   useEffect(() => {
     if (!lightboxItem) return undefined;
@@ -888,43 +2023,121 @@ function GalleryLightbox() {
   if (!lightboxItem) return null;
 
   return (
-    <div className="fixed inset-0 z-[80] flex items-center justify-center bg-charcoal/90 p-4 backdrop-blur-xs" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setLightboxItem(null); }}>
-      <section role="dialog" aria-modal="true" aria-labelledby="lightbox-title" className="animate-modal-in relative grid max-h-[92vh] w-full max-w-4xl overflow-auto border border-antique-gold/50 bg-charcoal text-primary-foreground shadow-heritage md:grid-cols-[1.25fr_0.75fr]">
-        <button type="button" aria-label="Close gallery view" onClick={() => setLightboxItem(null)} className="absolute right-3 top-3 z-10 grid size-10 place-items-center border border-antique-gold/50 bg-charcoal/85 text-primary-foreground transition-colors hover:border-antique-gold hover:text-antique-gold"><Icon name="close" /></button>
+    <div
+      className="fixed inset-0 z-[80] flex items-center justify-center bg-charcoal/90 p-4 backdrop-blur-xs"
+      role="presentation"
+      onMouseDown={(event) => {
+        if (event.target === event.currentTarget) setLightboxItem(null);
+      }}
+    >
+      <section
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="lightbox-title"
+        className="animate-modal-in relative grid max-h-[92vh] w-full max-w-4xl overflow-auto border border-antique-gold/50 bg-charcoal text-primary-foreground shadow-heritage md:grid-cols-[1.25fr_0.75fr]"
+      >
+        <button
+          type="button"
+          aria-label="Close gallery view"
+          onClick={() => setLightboxItem(null)}
+          className="absolute right-3 top-3 z-10 grid size-10 place-items-center border border-antique-gold/50 bg-charcoal/85 text-primary-foreground transition-colors hover:border-antique-gold hover:text-antique-gold"
+        >
+          <Icon name="close" />
+        </button>
         <div className="relative aspect-square bg-burgundy-royal md:aspect-auto md:min-h-[420px]">
           {lightboxItem.image ? (
-            <StoreImage src={lightboxItem.image} alt={lightboxItem.title} className="size-full object-cover" />
+            <StoreImage
+              src={lightboxItem.image}
+              alt={lightboxItem.title}
+              className="size-full object-cover"
+            />
           ) : (
             <div className="relative flex size-full flex-col justify-between px-14 py-8 text-primary-foreground sm:px-16 sm:py-10">
-              <span className="pointer-events-none absolute inset-4 border border-antique-gold/35" aria-hidden="true" />
+              <span
+                className="pointer-events-none absolute inset-4 border border-antique-gold/35"
+                aria-hidden="true"
+              />
               <div className="relative z-10 flex items-center justify-between">
-                <span className="text-[10px] font-semibold uppercase tracking-[0.22em] text-antique-gold">Kolhapur Archive Plate</span>
-                <span className="grid size-10 place-items-center border border-antique-gold/55 bg-charcoal/40 text-antique-gold"><Icon name="award" size={18} /></span>
+                <span className="text-[10px] font-semibold uppercase tracking-[0.22em] text-antique-gold">
+                  Kolhapur Archive Plate
+                </span>
+                <span className="grid size-10 place-items-center border border-antique-gold/55 bg-charcoal/40 text-antique-gold">
+                  <Icon name="award" size={18} />
+                </span>
               </div>
               <div className="relative z-10 my-auto py-8">
-                <p className="text-xs uppercase tracking-[0.18em] text-antique-gold">{lightboxItem.tag}</p>
-                <p className="mt-3 font-display text-3xl leading-snug sm:text-4xl">{lightboxItem.title}</p>
-                {lightboxItem.medium && <p className="mt-4 border-l-2 border-antique-gold pl-4 text-sm leading-6 text-primary-foreground/85">{lightboxItem.medium}</p>}
+                <p className="text-xs uppercase tracking-[0.18em] text-antique-gold">
+                  {lightboxItem.tag}
+                </p>
+                <p className="mt-3 font-display text-3xl leading-snug sm:text-4xl">
+                  {lightboxItem.title}
+                </p>
+                {lightboxItem.medium && (
+                  <p className="mt-4 border-l-2 border-antique-gold pl-4 text-sm leading-6 text-primary-foreground/85">
+                    {lightboxItem.medium}
+                  </p>
+                )}
               </div>
-              <p className="relative z-10 text-[10px] uppercase tracking-[0.2em] text-primary-foreground/65">Rudra Arts And Handicrafts · Kolhapur</p>
+              <p className="relative z-10 text-[10px] uppercase tracking-[0.2em] text-primary-foreground/65">
+                Rudra Arts And Handicrafts · Kolhapur
+              </p>
             </div>
           )}
           {entries.length > 1 && (
             <div className="absolute inset-x-3 top-1/2 z-20 flex -translate-y-1/2 justify-between">
-              <button type="button" aria-label="Previous gallery piece" onClick={() => setLightboxItem(entries[(activeIndex - 1 + entries.length) % entries.length])} className="grid size-10 place-items-center rounded-full border border-antique-gold/60 bg-charcoal/80 text-primary-foreground hover:bg-primary"><Icon name="chevronLeft" size={18} /></button>
-              <button type="button" aria-label="Next gallery piece" onClick={() => setLightboxItem(entries[(activeIndex + 1) % entries.length])} className="grid size-10 place-items-center rounded-full border border-antique-gold/60 bg-charcoal/80 text-primary-foreground hover:bg-primary"><Icon name="chevron" size={18} /></button>
+              <button
+                type="button"
+                aria-label="Previous gallery piece"
+                onClick={() =>
+                  setLightboxItem(entries[(activeIndex - 1 + entries.length) % entries.length])
+                }
+                className="grid size-10 place-items-center rounded-full border border-antique-gold/60 bg-charcoal/80 text-primary-foreground hover:bg-primary"
+              >
+                <Icon name="chevronLeft" size={18} />
+              </button>
+              <button
+                type="button"
+                aria-label="Next gallery piece"
+                onClick={() => setLightboxItem(entries[(activeIndex + 1) % entries.length])}
+                className="grid size-10 place-items-center rounded-full border border-antique-gold/60 bg-charcoal/80 text-primary-foreground hover:bg-primary"
+              >
+                <Icon name="chevron" size={18} />
+              </button>
             </div>
           )}
         </div>
         <div className="flex flex-col justify-between p-6 sm:p-8">
           <div>
-            <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-antique-gold">{lightboxItem.tag} · {String(activeIndex + 1).padStart(2, "0")} / {String(entries.length).padStart(2, "0")}</p>
-            <h2 id="lightbox-title" className="mt-3 font-display text-2xl sm:text-3xl">{lightboxItem.title}</h2>
-            <p className="mt-4 text-sm leading-7 text-primary-foreground/80">Handcrafted in our Kolhapur studio. Available in custom scales and museum-grade antique patina finishes for homes, offices, and public institutions.</p>
+            <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-antique-gold">
+              {lightboxItem.tag} · {String(activeIndex + 1).padStart(2, "0")} /{" "}
+              {String(entries.length).padStart(2, "0")}
+            </p>
+            <h2 id="lightbox-title" className="mt-3 font-display text-2xl sm:text-3xl">
+              {lightboxItem.title}
+            </h2>
+            <p className="mt-4 text-sm leading-7 text-primary-foreground/80">
+              Handcrafted in our Kolhapur studio. Available in custom scales and museum-grade
+              antique patina finishes for homes, offices, and public institutions.
+            </p>
           </div>
           <div className="mt-8 space-y-2.5">
-            <Button variant="gold" className="w-full" onClick={() => openInquiry(`Commission similar to ${lightboxItem.title}`)}>Enquire about a similar piece <Icon name="arrow" size={16} /></Button>
-            <Button variant="outlineLight" className="w-full" onClick={() => { setLightboxItem(null); navigate("/portfolio"); }}>Explore portfolio</Button>
+            <Button
+              variant="gold"
+              className="w-full"
+              onClick={() => openInquiry(`Commission similar to ${lightboxItem.title}`)}
+            >
+              Enquire about a similar piece <Icon name="arrow" size={16} />
+            </Button>
+            <Button
+              variant="outlineLight"
+              className="w-full"
+              onClick={() => {
+                setLightboxItem(null);
+                navigate("/portfolio");
+              }}
+            >
+              Explore portfolio
+            </Button>
           </div>
         </div>
       </section>
@@ -934,19 +2147,80 @@ function GalleryLightbox() {
 
 function QuickViewModal() {
   const { quickProduct, setQuickProduct, navigate, openInquiry } = useRudra();
+
+  useEffect(() => {
+    if (!quickProduct) return;
+    function onKeyDown(event) {
+      if (event.key === "Escape") setQuickProduct(null);
+    }
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [quickProduct, setQuickProduct]);
+
   if (!quickProduct) return null;
   return (
-    <div className="fixed inset-0 z-[70] flex items-center justify-center bg-charcoal/75 p-4 backdrop-blur-xs" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setQuickProduct(null); }}>
-      <section role="dialog" aria-modal="true" aria-labelledby="quick-view-title" className="animate-modal-in relative grid max-h-[90vh] w-full max-w-3xl overflow-auto border border-antique-gold/40 bg-background shadow-heritage md:grid-cols-2">
-        <button type="button" aria-label="Close quick view" onClick={() => setQuickProduct(null)} className="absolute right-3 top-3 z-10 grid size-10 place-items-center border border-border bg-background/95 transition-colors hover:border-antique-gold hover:text-primary"><Icon name="close" /></button>
-        <StoreImage src={quickProduct.image} alt={quickProduct.name} className="aspect-square size-full object-cover" />
-        <div className="flex flex-col justify-center p-6 sm:p-8">
-          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-primary">Creation preview</p>
-          <h2 id="quick-view-title" className="mt-3 font-display text-2xl">{quickProduct.name}</h2>
-          <p className="mt-3 text-xs text-muted-foreground">{quickProduct.material}{quickProduct.dimensions ? ` · ${quickProduct.dimensions}` : ""}</p>
+    <div
+      className="fixed inset-0 z-[70] flex items-center justify-center bg-[#0E0E10]/80 p-3 backdrop-blur-md sm:p-5"
+      role="presentation"
+      onMouseDown={(event) => {
+        if (event.target === event.currentTarget) setQuickProduct(null);
+      }}
+    >
+      <section
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="quick-view-title"
+        className="animate-modal-in relative grid max-h-[92vh] w-full max-w-3xl overflow-y-auto rounded-3xl border border-antique-gold/35 bg-[#FAF8F5] shadow-[0_32px_90px_-20px_rgba(0,0,0,0.8)] md:grid-cols-2"
+      >
+        <button
+          type="button"
+          aria-label="Close quick view"
+          onClick={() => setQuickProduct(null)}
+          className="absolute right-4 top-4 z-10 grid size-10 place-items-center rounded-full border border-antique-gold/35 bg-[#0E0E10]/80 text-white backdrop-blur-sm transition hover:border-antique-gold hover:bg-primary hover:text-white"
+        >
+          <Icon name="close" />
+        </button>
+        <div className="aspect-square overflow-hidden bg-[#0E0E10] md:aspect-auto md:min-h-[420px]">
+          <StoreImage
+            src={quickProduct.image}
+            alt={quickProduct.name}
+            className="size-full object-cover"
+          />
+        </div>
+        <div className="flex flex-col justify-center p-6 sm:p-9">
+          <p className="inline-flex w-fit rounded-full border border-antique-gold/40 bg-white px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-primary">
+            Creation preview
+          </p>
+          <h2
+            id="quick-view-title"
+            className="mt-4 font-display text-2xl leading-tight text-foreground sm:text-3xl"
+          >
+            {quickProduct.name}
+          </h2>
+          <p className="mt-3 border-l-2 border-antique-gold/60 pl-3 text-xs leading-5 text-muted-foreground">
+            {quickProduct.material}
+            {quickProduct.dimensions ? ` · ${quickProduct.dimensions}` : ""}
+          </p>
           <p className="mt-4 text-sm leading-6 text-muted-foreground">{quickProduct.description}</p>
-          <Button className="mt-6" onClick={() => openInquiry(quickProduct.name)}><Icon name="message" size={16} />Enquire about this work</Button>
-          <Button variant="outline" className="mt-2" onClick={() => { const id = quickProduct.id; setQuickProduct(null); navigate(`/work/${id}`); }}>View full details <Icon name="arrow" size={15} /></Button>
+          <div className="mt-7 flex flex-col gap-2.5">
+            <Button
+              className="shadow-[0_10px_24px_-8px_rgba(158,27,50,0.45)]"
+              onClick={() => openInquiry(quickProduct.name)}
+            >
+              <Icon name="message" size={16} />
+              Enquire about this work
+            </Button>
+            <Button
+              variant="outline"
+              onClick={() => {
+                const id = quickProduct.id;
+                setQuickProduct(null);
+                navigate(`/work/${id}`);
+              }}
+            >
+              View full details <Icon name="arrow" size={15} />
+            </Button>
+          </div>
         </div>
       </section>
     </div>
@@ -955,19 +2229,80 @@ function QuickViewModal() {
 
 function InquiryModal() {
   const { inquiryOpen, setInquiryOpen, inquirySubject } = useRudra();
+
+  useEffect(() => {
+    if (!inquiryOpen) return;
+    function onKeyDown(event) {
+      if (event.key === "Escape") setInquiryOpen(false);
+    }
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [inquiryOpen, setInquiryOpen]);
+
   if (!inquiryOpen) return null;
-  return <div className="fixed inset-0 z-[70] flex items-center justify-center bg-charcoal/75 p-4 backdrop-blur-xs" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setInquiryOpen(false); }}><section role="dialog" aria-modal="true" aria-labelledby="custom-inquiry-title" className="animate-modal-in relative max-h-[90vh] w-full max-w-2xl overflow-auto border border-antique-gold/40 bg-background p-5 shadow-heritage sm:p-8"><button type="button" aria-label="Close custom inquiry" onClick={() => setInquiryOpen(false)} className="absolute right-3 top-3 grid size-10 place-items-center text-muted-foreground transition-colors hover:text-primary"><Icon name="close" /></button><p className="text-xs font-semibold uppercase tracking-[0.14em] text-primary">Atelier Commission & Enquiry</p><h2 id="custom-inquiry-title" className="mb-6 mt-2 font-display text-2xl">Tell us about your vision</h2><InquiryForm key={inquirySubject} subject={inquirySubject} onClose={() => setInquiryOpen(false)} /></section></div>;
+  return (
+    <div
+      className="fixed inset-0 z-[70] flex items-center justify-center bg-[#0E0E10]/80 p-3 backdrop-blur-md sm:p-5"
+      role="presentation"
+      onMouseDown={(event) => {
+        if (event.target === event.currentTarget) setInquiryOpen(false);
+      }}
+    >
+      <section
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="custom-inquiry-title"
+        className="animate-modal-in relative max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-3xl border border-antique-gold/35 bg-[#FAF8F5] shadow-[0_32px_90px_-20px_rgba(0,0,0,0.8)]"
+      >
+        <div className="relative overflow-hidden border-b border-antique-gold/35 bg-[#0E0E10] px-6 py-6 pr-16 text-white sm:px-9 sm:py-7">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -right-12 -top-12 size-40 rounded-full bg-antique-gold/15 blur-2xl"
+          />
+          <button
+            type="button"
+            aria-label="Close custom inquiry"
+            onClick={() => setInquiryOpen(false)}
+            className="absolute right-5 top-5 grid size-10 place-items-center rounded-full border border-white/15 bg-white/10 text-white/85 transition hover:border-antique-gold/60 hover:bg-white/20 hover:text-white"
+          >
+            <Icon name="close" />
+          </button>
+          <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-antique-gold">
+            Atelier Commission &amp; Enquiry
+          </p>
+          <h2
+            id="custom-inquiry-title"
+            className="mt-1.5 font-display text-2xl leading-tight text-white sm:text-3xl"
+          >
+            Tell us about your vision
+          </h2>
+          <p className="mt-1.5 text-xs leading-relaxed text-white/70">
+            Handcrafted sculptures, heritage frames &amp; bespoke commissions from Kolhapur.
+          </p>
+        </div>
+        <div className="p-6 sm:px-9 sm:py-8">
+          <InquiryForm
+            key={inquirySubject}
+            subject={inquirySubject}
+            onClose={() => setInquiryOpen(false)}
+          />
+        </div>
+      </section>
+    </div>
+  );
 }
 
 function ReviewModal() {
   const { reviewOpen, setReviewOpen, addTestimonial, store } = useRudra();
   const [rating, setRating] = useState(5);
+  const [hoverRating, setHoverRating] = useState(0);
   const [sent, setSent] = useState(false);
 
   useEffect(() => {
     if (!reviewOpen) {
       setSent(false);
       setRating(5);
+      setHoverRating(0);
       return;
     }
     function onKeyDown(event) {
@@ -995,7 +2330,7 @@ function ReviewModal() {
 
   return (
     <div
-      className="fixed inset-0 z-[70] flex items-center justify-center bg-charcoal/75 p-4 backdrop-blur-xs"
+      className="fixed inset-0 z-[70] flex items-center justify-center bg-[#0E0E10]/80 p-3 backdrop-blur-md sm:p-5"
       role="presentation"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) setReviewOpen(false);
@@ -1005,120 +2340,157 @@ function ReviewModal() {
         role="dialog"
         aria-modal="true"
         aria-labelledby="review-modal-title"
-        className="animate-modal-in relative max-h-[90vh] w-full max-w-xl overflow-auto border border-antique-gold/40 bg-background p-5 shadow-heritage sm:p-8"
+        className="animate-modal-in relative max-h-[92vh] w-full max-w-xl overflow-y-auto rounded-3xl border border-antique-gold/35 bg-[#FAF8F5] shadow-[0_32px_90px_-20px_rgba(0,0,0,0.8)]"
       >
-        <button
-          type="button"
-          aria-label="Close review modal"
-          onClick={() => setReviewOpen(false)}
-          className="absolute right-3 top-3 grid size-10 place-items-center text-muted-foreground transition-colors hover:text-primary"
-        >
-          <Icon name="close" />
-        </button>
-        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-primary">Patron Reflections</p>
-        <h2 id="review-modal-title" className="mb-6 mt-2 font-display text-2xl">
-          Share your review
-        </h2>
-        {sent ? (
-          <div role="status" className="border border-antique-gold bg-sand/50 p-6">
-            <p className="font-display text-2xl">Thank you for sharing your review.</p>
-            <p className="mt-2 text-sm leading-6 text-muted-foreground">
-              Your reflection has been submitted and is pending studio approval before appearing publicly.
-            </p>
-            <div className="mt-5 flex flex-wrap gap-2">
-              <Button
-                variant="outline"
-                onClick={() => {
-                  setSent(false);
-                  setRating(5);
-                }}
-              >
-                Write another review
-              </Button>
-              <Button variant="ghost" onClick={() => setReviewOpen(false)}>
-                Close
-              </Button>
-            </div>
-          </div>
-        ) : (
-          <form onSubmit={submit} className="grid gap-4">
-            <div className="text-xs font-semibold">
-              <span className="block">Your rating</span>
-              <div className="mt-2 flex flex-wrap items-center gap-1.5" role="group" aria-label="Rating">
-                {[1, 2, 3, 4, 5].map((star) => (
-                  <button
-                    key={star}
-                    type="button"
-                    aria-label={`Rate ${star} out of 5 stars`}
-                    aria-pressed={rating === star}
-                    onClick={() => setRating(star)}
-                    className={`grid size-9 place-items-center border transition-colors ${
-                      star <= rating
-                        ? "border-antique-gold bg-antique-gold/15 text-antique-gold"
-                        : "border-border bg-background text-muted-foreground hover:border-antique-gold/60"
-                    }`}
-                  >
-                    <svg
-                      aria-hidden="true"
-                      width="18"
-                      height="18"
-                      viewBox="0 0 24 24"
-                      fill={star <= rating ? "currentColor" : "none"}
-                      stroke="currentColor"
-                      strokeWidth="1.7"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    >
-                      <path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9L12 3Z" />
-                    </svg>
-                  </button>
-                ))}
-                <span className="ml-2 text-xs font-normal text-muted-foreground">
-                  {rating} out of 5 stars
-                </span>
+        <div className="relative overflow-hidden border-b border-antique-gold/35 bg-[#0E0E10] px-6 py-6 pr-16 text-white sm:px-9 sm:py-7">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -right-12 -top-12 size-40 rounded-full bg-antique-gold/15 blur-2xl"
+          />
+          <button
+            type="button"
+            aria-label="Close review modal"
+            onClick={() => setReviewOpen(false)}
+            className="absolute right-5 top-5 grid size-10 place-items-center rounded-full border border-white/15 bg-white/10 text-white/85 transition hover:border-antique-gold/60 hover:bg-white/20 hover:text-white"
+          >
+            <Icon name="close" />
+          </button>
+          <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-antique-gold">
+            Patron Reflections
+          </p>
+          <h2
+            id="review-modal-title"
+            className="mt-1.5 font-display text-2xl leading-tight text-white sm:text-3xl"
+          >
+            Share your review
+          </h2>
+          <p className="mt-1.5 text-xs leading-relaxed text-white/70">
+            Your note guides future collectors admiring handcrafted Maratha artistry.
+          </p>
+        </div>
+        <div className="p-6 sm:px-9 sm:py-8">
+          {sent ? (
+            <div
+              role="status"
+              className="rounded-2xl border border-antique-gold/40 bg-white p-6 shadow-xs sm:p-7"
+            >
+              <div className="mb-3 inline-flex size-10 items-center justify-center rounded-full border border-antique-gold/40 bg-sand/70 text-primary">
+                <Icon name="check" size={18} />
+              </div>
+              <p className="font-display text-2xl text-foreground">
+                Thank you for sharing your review.
+              </p>
+              <p className="mt-2 text-sm leading-6 text-muted-foreground">
+                Your reflection has been submitted and is pending studio approval before appearing
+                publicly.
+              </p>
+              <div className="mt-5 flex flex-wrap gap-2.5">
+                <Button
+                  variant="outline"
+                  onClick={() => {
+                    setSent(false);
+                    setRating(5);
+                  }}
+                >
+                  Write another review
+                </Button>
+                <Button variant="ghost" onClick={() => setReviewOpen(false)}>
+                  Close
+                </Button>
               </div>
             </div>
-            <label className="text-xs font-semibold">
-              Your name
-              <input
-                required
-                name="name"
-                autoComplete="name"
-                placeholder="e.g., Ananya Deshmukh"
-                className="mt-1.5 min-h-11 w-full border border-input bg-background px-3 text-sm font-normal"
-              />
-            </label>
-            <label className="text-xs font-semibold">
-              Creation / Commission (optional)
-              <input
-                name="product"
-                list="review-work-suggestions"
-                placeholder="e.g., Chhatrapati Shivaji Maharaj Royal Bronze Statue"
-                className="mt-1.5 min-h-11 w-full border border-input bg-background px-3 text-sm font-normal"
-              />
-              <datalist id="review-work-suggestions">
-                {store.products.map((item) => (
-                  <option key={item.id} value={item.name} />
-                ))}
-              </datalist>
-            </label>
-            <label className="text-xs font-semibold">
-              Your review
-              <textarea
-                required
-                name="text"
-                rows="4"
-                placeholder="Share your thoughts on our craftsmanship, finishes, and commission experience."
-                className="mt-1.5 w-full border border-input bg-background px-3 py-3 text-sm font-normal"
-              />
-            </label>
-            <div>
-              <Button type="submit">
-                Submit review <Icon name="arrow" size={16} />
-              </Button>
-            </div>
-          </form>
-        )}
+          ) : (
+            <form onSubmit={submit} className="grid gap-4">
+              <div className="rounded-2xl border border-[#DFD6C7] bg-white p-4">
+                <span className="block text-xs font-semibold uppercase tracking-[0.06em] text-foreground/85">
+                  Your rating
+                </span>
+                <div
+                  className="mt-2.5 flex flex-wrap items-center gap-1.5"
+                  role="group"
+                  aria-label="Rating"
+                  onMouseLeave={() => setHoverRating(0)}
+                >
+                  {[1, 2, 3, 4, 5].map((star) => {
+                    const active = star <= (hoverRating || rating);
+                    return (
+                      <button
+                        key={star}
+                        type="button"
+                        aria-label={`Rate ${star} out of 5 stars`}
+                        aria-pressed={rating === star}
+                        onMouseEnter={() => setHoverRating(star)}
+                        onClick={() => setRating(star)}
+                        className={`grid size-10 place-items-center rounded-xl border transition-colors ${
+                          active
+                            ? "border-[#C88A1A] bg-[#C88A1A]/12 text-[#C88A1A]"
+                            : "border-[#DFD6C7] bg-[#FAF8F5] text-muted-foreground/45 hover:border-[#C88A1A]/60"
+                        }`}
+                      >
+                        <svg
+                          aria-hidden="true"
+                          width="19"
+                          height="19"
+                          viewBox="0 0 24 24"
+                          fill={active ? "currentColor" : "none"}
+                          stroke="currentColor"
+                          strokeWidth="1.7"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        >
+                          <path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9L12 3Z" />
+                        </svg>
+                      </button>
+                    );
+                  })}
+                  <span className="ml-2 text-xs font-medium text-foreground/80">
+                    {rating} out of 5 stars
+                  </span>
+                </div>
+              </div>
+              <label className="block text-xs font-semibold uppercase tracking-[0.06em] text-foreground/85">
+                Your name
+                <input
+                  required
+                  name="name"
+                  autoComplete="name"
+                  placeholder="e.g., Ananya Deshmukh"
+                  className="mt-1.5 min-h-11 w-full rounded-xl border border-[#DFD6C7] bg-white px-3.5 text-sm font-normal text-foreground outline-none transition placeholder:text-muted-foreground/55 focus:border-primary focus:ring-2 focus:ring-primary/15"
+                />
+              </label>
+              <label className="block text-xs font-semibold uppercase tracking-[0.06em] text-foreground/85">
+                Creation / Commission (optional)
+                <input
+                  name="product"
+                  list="review-work-suggestions"
+                  placeholder="e.g., Chhatrapati Shivaji Maharaj Royal Bronze Statue"
+                  className="mt-1.5 min-h-11 w-full rounded-xl border border-[#DFD6C7] bg-white px-3.5 text-sm font-normal text-foreground outline-none transition placeholder:text-muted-foreground/55 focus:border-primary focus:ring-2 focus:ring-primary/15"
+                />
+                <datalist id="review-work-suggestions">
+                  {store.products.map((item) => (
+                    <option key={item.id} value={item.name} />
+                  ))}
+                </datalist>
+              </label>
+              <label className="block text-xs font-semibold uppercase tracking-[0.06em] text-foreground/85">
+                Your review
+                <textarea
+                  required
+                  name="text"
+                  rows="4"
+                  placeholder="Share your thoughts on our craftsmanship, finishes, and commission experience."
+                  className="mt-1.5 w-full rounded-xl border border-[#DFD6C7] bg-white px-3.5 py-3 text-sm font-normal text-foreground outline-none transition placeholder:text-muted-foreground/55 focus:border-primary focus:ring-2 focus:ring-primary/15"
+                />
+              </label>
+              <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border/70 pt-3">
+                <Button type="submit" className="shadow-[0_10px_24px_-8px_rgba(158,27,50,0.45)]">
+                  Submit review <Icon name="arrow" size={16} />
+                </Button>
+                <span className="text-xs text-muted-foreground">Reviewed before publishing</span>
+              </div>
+            </form>
+          )}
+        </div>
       </section>
     </div>
   );
@@ -1166,7 +2538,9 @@ function FloatingContactDock() {
           rel={item.external ? "noreferrer" : undefined}
           className={`fab fab-${item.kind}`}
         >
-          <span className="fab-label" aria-hidden="true">{item.label}</span>
+          <span className="fab-label" aria-hidden="true">
+            {item.label}
+          </span>
           <Icon name={item.icon} size={20} />
         </a>
       ))}
@@ -1178,10 +2552,21 @@ function ToastBanner() {
   const { toast, setToast } = useRudra();
   if (!toast) return null;
   return (
-    <div role="status" aria-live="polite" className="animate-fade-up fixed bottom-5 left-4 z-50 flex max-w-sm items-center gap-3 border border-antique-gold/70 bg-charcoal/95 px-4 py-3 text-xs text-primary-foreground shadow-heritage backdrop-blur-md sm:bottom-7 sm:left-6">
+    <div
+      role="status"
+      aria-live="polite"
+      className="animate-fade-up fixed bottom-5 left-4 z-50 flex max-w-sm items-center gap-3 border border-antique-gold/70 bg-charcoal/95 px-4 py-3 text-xs text-primary-foreground shadow-heritage backdrop-blur-md sm:bottom-7 sm:left-6"
+    >
       <Icon name="spark" size={16} className="shrink-0 text-antique-gold" />
       <span className="min-w-0 flex-1 leading-5">{toast}</span>
-      <button type="button" aria-label="Dismiss notification" onClick={() => setToast(null)} className="shrink-0 text-primary-foreground/70 hover:text-primary-foreground"><Icon name="close" size={14} /></button>
+      <button
+        type="button"
+        aria-label="Dismiss notification"
+        onClick={() => setToast(null)}
+        className="shrink-0 text-primary-foreground/70 hover:text-primary-foreground"
+      >
+        <Icon name="close" size={14} />
+      </button>
     </div>
   );
 }
@@ -1195,16 +2580,41 @@ function StorefrontPage() {
       : "";
   let page;
   if (path === "/") page = <HomePage />;
-  else if (path === "/portfolio" || path === "/shop") page = <PortfolioPage key={`${path}-${JSON.stringify(urlSearch)}`} />;
+  else if (path === "/portfolio" || path === "/shop")
+    page = <PortfolioPage key={`${path}-${JSON.stringify(urlSearch)}`} />;
   else if (path === "/collections") page = <CollectionPage />;
   else if (path === "/gallery") page = <GalleryPage />;
   else if (path === "/testimonials") page = <TestimonialsPage />;
   else if (path === "/about") page = <AboutPage />;
   else if (path === "/contact") page = <ContactPage key={`${path}-${JSON.stringify(urlSearch)}`} />;
-  else if (workId) page = <WorkDetailPage key={workId} product={store.products.find((item) => item.id === workId)} />;
-  else page = <EmptyState title="We couldn't find that page" actionLabel="Return home" action={() => navigate("/")} secondaryTo="/portfolio" secondaryLabel="Explore portfolio" />;
+  else if (workId)
+    page = (
+      <WorkDetailPage key={workId} product={store.products.find((item) => item.id === workId)} />
+    );
+  else
+    page = (
+      <EmptyState
+        title="We couldn't find that page"
+        actionLabel="Return home"
+        action={() => navigate("/")}
+        secondaryTo="/portfolio"
+        secondaryLabel="Explore portfolio"
+      />
+    );
 
-  return <><StoreHeader /><div className="min-h-[40vh]">{page}</div><StoreFooter /><FloatingContactDock /><ToastBanner /><GalleryLightbox /><QuickViewModal /><InquiryModal /><ReviewModal /></>;
+  return (
+    <>
+      <StoreHeader />
+      <div className="min-h-[40vh]">{page}</div>
+      <StoreFooter />
+      <FloatingContactDock />
+      <ToastBanner />
+      <GalleryLightbox />
+      <QuickViewModal />
+      <InquiryModal />
+      <ReviewModal />
+    </>
+  );
 }
 
 export function RudraApp() {

@@ -34,10 +34,72 @@ export const RUDRA_IMAGES = {
   gallerySahyadriCitadels: "/images/gallery-sahyadri-citadels.jpg",
   galleryMarathaArmoury: "/images/gallery-maratha-armoury.jpg",
   galleryKolhapurPatina: "/images/gallery-kolhapur-patina.jpg",
+  frameWeaponryShadowbox: "/images/frame-weaponry-shadowbox.jpg",
+  frameMaharajJharokha: "/images/frame-maharaj-jharokha.jpg",
+  frameCoronationDurbar: "/images/frame-coronation-durbar.jpg",
+  galleryCrimsonThroneStudy: "/images/gallery-crimson-throne-study.jpg",
+  galleryArtisanElder: "/images/gallery-artisan-elder.jpg",
+  bannerPortfolio: "/images/banner-portfolio.jpg",
+  bannerCollections: "/images/banner-collections.jpg",
+  bannerGallery: "/images/banner-gallery.jpg",
+  bannerTestimonials: "/images/banner-testimonials.jpg",
+  bannerContact: "/images/banner-contact.jpg",
+  adminLogin: "/images/admin-login.jpg",
 };
 
 const PORTFOLIO_DATA = {
   products: [
+    {
+      id: "maratha-armoury-shadowbox-frame",
+      name: "Maratha Armoury Teak Shadowbox Frame",
+      category: "mural-frames",
+      image: "/images/frame-weaponry-shadowbox.jpg",
+      images: ["/images/frame-weaponry-shadowbox.jpg"],
+      description:
+        "A recessed hand-carved Indian teakwood shadowbox displaying ceremonial miniature replicas of the Bhavani Talwar, paired Katar daggers, and embossed brass Wagh Nakh over cotton-rag archival matting.",
+      material: "Carved seasoned teakwood, cream cotton-rag matboard, and brass alloys",
+      dimensions: "48 × 48 × 7.5 cm",
+      weight: "3.4 kg",
+      featured: true,
+      popularity: 105,
+      created: "2026-11-30",
+      specifications:
+        "Museum clear-glass ready bezel; concealed French cleat hanger; custom frame staining available.",
+    },
+    {
+      id: "gilded-jharokha-maharaj-frame",
+      name: "Gilded Jharokha Maharaj Bronze Relief Frame",
+      category: "mural-frames",
+      image: "/images/frame-maharaj-jharokha.jpg",
+      images: ["/images/frame-maharaj-jharokha.jpg"],
+      description:
+        "An heirloom arched Jharokha teakwood gallery frame adorned with etched antique-brass corner filigree and deep burgundy suede backing around a high-relief portrait bust of Chhatrapati Shivaji Maharaj.",
+      material: "Hand-carved teak jharokha frame, crimson suede, and cast bronze relief",
+      dimensions: "52 × 38 × 8 cm",
+      weight: "4.2 kg",
+      featured: true,
+      popularity: 104,
+      created: "2026-11-29",
+      specifications:
+        "Scalloped arch woodwork crafted in Kolhapur; custom nameplate engraving included.",
+    },
+    {
+      id: "rajyabhishek-sapphire-gold-frame",
+      name: "Rajyabhishek Sovereign Gilded Relief Frame",
+      category: "mural-frames",
+      image: "/images/frame-coronation-durbar.jpg",
+      images: ["/images/frame-coronation-durbar.jpg"],
+      description:
+        "An expansive royal coronation court wall relief framed in solid rosewood with brass corner brackets, featuring sapphire enamel border accents and luminous antique gold leaf highlights.",
+      material: "Hand-sculpted mineral relief, gold leaf, enamel, and rosewood frame",
+      dimensions: "78 × 116 × 6.5 cm",
+      weight: "8.1 kg",
+      featured: true,
+      popularity: 103,
+      created: "2026-11-28",
+      specifications:
+        "Architectural picture-light balanced matte glaze; reinforced heavy-duty wall brackets.",
+    },
     {
       id: "shivaji-royal-bronze",
       name: "Chhatrapati Shivaji Maharaj Royal Bronze Statue",
@@ -277,6 +339,16 @@ const PORTFOLIO_DATA = {
       order: 1,
     },
     {
+      id: "mural-frames",
+      name: "Handcrafted Heritage Frames",
+      shortName: "Handcrafted Frames",
+      description:
+        "Deep carved teak shadowboxes, velvet ceremonial mounts, and gilded relief wall frames crafted for distinguished spaces.",
+      icon: "spark",
+      image: "/images/collection-murals.jpg",
+      order: 2,
+    },
+    {
       id: "replicas",
       name: "Maratha Historical Replicas",
       shortName: "Historical Replicas",
@@ -284,7 +356,7 @@ const PORTFOLIO_DATA = {
         "Detailed architectural keepsakes inspired by hill forts, citadels, and royal thrones.",
       icon: "layers",
       image: "/images/collection-replicas.jpg",
-      order: 2,
+      order: 3,
     },
     {
       id: "weaponry",
@@ -293,15 +365,6 @@ const PORTFOLIO_DATA = {
       description: "Ceremonial display studies recalling historic swords, shields, and armouries.",
       icon: "shield",
       image: "/images/collection-weaponry.jpg",
-      order: 3,
-    },
-    {
-      id: "mural-frames",
-      name: "Heritage Wall & Mural Frames",
-      shortName: "Wall & Mural Frames",
-      description: "Carved low-relief artwork and wall medallions for spaces with a story to tell.",
-      icon: "spark",
-      image: "/images/collection-murals.jpg",
       order: 4,
     },
     {
@@ -374,6 +437,20 @@ const PORTFOLIO_DATA = {
   ],
   gallery: [
     {
+      id: "gallery-crimson-throne",
+      title: "Royal Velvet Ceremonial Showcase",
+      tag: "Showroom Display",
+      medium: "Hand-carved teak chair · Deep royal crimson velvet · Embossed brass Dhal & sword",
+      image: "/images/gallery-crimson-throne-study.jpg",
+    },
+    {
+      id: "gallery-master-artisan",
+      title: "Kolhapur Master Patina Studio",
+      tag: "Atelier Craftsmanship",
+      medium: "Hand-chased bronze finishing · Fine mineral patina brushwork · Studio preservation",
+      image: "/images/gallery-artisan-elder.jpg",
+    },
+    {
       id: "gallery-1",
       title: "The Maharaj Collection",
       tag: "Sculpture Monograph",
@@ -428,6 +505,14 @@ const PORTFOLIO_DATA = {
     secondaryText: "Discover Our Craft",
     secondaryLink: "/about",
   },
+  pageHeaders: {
+    portfolio: "/images/banner-portfolio.jpg",
+    collections: "/images/banner-collections.jpg",
+    gallery: "/images/banner-gallery.jpg",
+    testimonials: "/images/banner-testimonials.jpg",
+    contact: "/images/banner-contact.jpg",
+  },
+  adminLogin: "/images/admin-login.jpg",
   homepage: {
     storyHeading: "Where History Meets Handcrafted Excellence",
     storyText:
@@ -442,6 +527,7 @@ const PORTFOLIO_DATA = {
     newsletterText:
       "Stay informed about upcoming works, historical monographs, and private studio commissions from Kolhapur.",
     sectionVisibility: {
+      frames: true,
       collections: true,
       signature: true,
       story: true,
@@ -452,6 +538,7 @@ const PORTFOLIO_DATA = {
       newsletter: true,
     },
     sectionOrder: [
+      "frames",
       "collections",
       "signature",
       "story",
@@ -507,6 +594,7 @@ export function hydrateStore(savedStore = {}) {
   const rawOrder = Array.isArray(cleanSaved.homepage?.sectionOrder)
     ? cleanSaved.homepage.sectionOrder.map((key) => (key === "bestsellers" ? "signature" : key))
     : INITIAL_STORE.homepage.sectionOrder;
+  const normalizedOrder = rawOrder.includes("frames") ? rawOrder : ["frames", ...rawOrder];
   const rawVis = cleanSaved.homepage?.sectionVisibility || {};
   const mappedVis = {
     ...INITIAL_STORE.homepage.sectionVisibility,
@@ -525,7 +613,7 @@ export function hydrateStore(savedStore = {}) {
         ? cleanSaved.homepage.craftFeatures
         : INITIAL_STORE.homepage.craftFeatures,
       sectionVisibility: mappedVis,
-      sectionOrder: Array.from(new Set(rawOrder)),
+      sectionOrder: Array.from(new Set(normalizedOrder)),
     },
     settings: {
       ...INITIAL_STORE.settings,
