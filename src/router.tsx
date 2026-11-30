@@ -10,8 +10,10 @@ export const getRouter = () => {
     routeTree,
     context: { queryClient },
     scrollRestoration: true,
-    // Lets Query own freshness; set caching defaults on the QueryClient, not the router.
-    defaultPreloadStaleTime: 0,
+    defaultPreload: "intent",
+    defaultPreloadDelay: 0,
+    // Keep preloaded route chunks & head data warm across storefront switches.
+    defaultPreloadStaleTime: 1000 * 60 * 5,
   });
 
   return router;

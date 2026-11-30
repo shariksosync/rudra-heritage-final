@@ -1,15 +1,73 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
-import { useNavigate, useRouterState } from "@tanstack/react-router";
-import { hydrateStore, INITIAL_STORE } from "@/data/mock-data.js";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
+import { useNavigate, useRouter, useRouterState } from "@tanstack/react-router";
+import { hydrateStore, INITIAL_STORE, RUDRA_IMAGES } from "@/data/mock-data.js";
 
 const RudraContext = createContext(null);
-const LEGACY_STORAGE_KEYS = ["rudra-arts-portfolio-v1", "rudra-arts-demo-v4", "rudra-arts-demo-v3", "rudra-arts-demo-v2", "rudra-arts-demo-v1"];
+const LEGACY_STORAGE_KEYS = [
+  "rudra-arts-portfolio-v1",
+  "rudra-arts-demo-v4",
+  "rudra-arts-demo-v3",
+  "rudra-arts-demo-v2",
+  "rudra-arts-demo-v1",
+];
 const STORAGE_KEY = "rudra-arts-portfolio-v2";
+const CORE_NAV_ROUTES = [
+  "/",
+  "/portfolio",
+  "/collections",
+  "/gallery",
+  "/testimonials",
+  "/about",
+  "/contact",
+];
+const ROUTE_BANNER_IMAGES = {
+  "/portfolio": RUDRA_IMAGES.bannerPortfolio,
+  "/shop": RUDRA_IMAGES.bannerPortfolio,
+  "/collections": RUDRA_IMAGES.bannerCollections,
+  "/gallery": RUDRA_IMAGES.bannerGallery,
+  "/testimonials": RUDRA_IMAGES.bannerTestimonials,
+  "/about": RUDRA_IMAGES.galleryCrimsonThroneStudy,
+  "/contact": RUDRA_IMAGES.bannerContact,
+};
+const prefetchedImageUrls = new Set();
+
+function parseRouteTarget(destination) {
+  const [rawTo, query = ""] = destination.split("?");
+  const normalizedTo = rawTo.length > 1 && rawTo.endsWith("/") ? rawTo.slice(0, -1) : rawTo || "/";
+  const search = Object.fromEntries(new URLSearchParams(query).entries());
+  const options =
+    Object.keys(search).length > 0 ? { to: normalizedTo, search } : { to: normalizedTo };
+  return { normalizedTo, options };
+}
+
+function warmImageUrl(src) {
+  if (
+    typeof window === "undefined" ||
+    typeof Image === "undefined" ||
+    !src ||
+    prefetchedImageUrls.has(src)
+  )
+    return;
+  prefetchedImageUrls.add(src);
+  const img = new Image();
+  img.decoding = "async";
+  img.src = src;
+}
 
 export function RudraProvider({ children }) {
+  const router = useRouter();
   const routerNavigate = useNavigate();
   const rawPath = useRouterState({ select: (state) => state.location.pathname });
-  const path = rawPath && rawPath.length > 1 && rawPath.endsWith("/") ? rawPath.slice(0, -1) : rawPath || "/";
+  const path =
+    rawPath && rawPath.length > 1 && rawPath.endsWith("/") ? rawPath.slice(0, -1) : rawPath || "/";
   const urlSearch = useRouterState({ select: (state) => state.location.search || {} });
   const [store, setStore] = useState(INITIAL_STORE);
   const [adminAuthenticated, setAdminAuthenticated] = useState(false);
@@ -31,9 +89,12 @@ export function RudraProvider({ children }) {
     toastTimerRef.current = setTimeout(() => setToast(null), 2800);
   }, []);
 
-  useEffect(() => () => {
-    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
-  }, []);
+  useEffect(
+    () => () => {
+      if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    },
+    [],
+  );
 
   useEffect(() => {
     try {
@@ -43,7 +104,9 @@ export function RudraProvider({ children }) {
         if (parsed.store && typeof parsed.store === "object") setStore(hydrateStore(parsed.store));
         if (parsed.adminAuthenticated) setAdminAuthenticated(true);
       } else {
-        const legacySaved = LEGACY_STORAGE_KEYS.map((key) => window.localStorage.getItem(key)).find(Boolean);
+        const legacySaved = LEGACY_STORAGE_KEYS.map((key) => window.localStorage.getItem(key)).find(
+          Boolean,
+        );
         if (legacySaved) {
           const parsed = JSON.parse(legacySaved);
           if (parsed.adminAuthenticated) setAdminAuthenticated(true);
@@ -62,14 +125,46 @@ export function RudraProvider({ children }) {
   useEffect(() => {
     if (!ready) return;
     try {
-      window.localStorage.setItem(
-        STORAGE_KEY,
-        JSON.stringify({ store, adminAuthenticated }),
-      );
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ store, adminAuthenticated }));
     } catch {
       // The demo remains usable if browser storage is unavailable or full.
     }
   }, [store, adminAuthenticated, ready]);
+
+  const prefetchRoute = useCallback(
+    (destination) => {
+      if (
+        typeof destination !== "string" ||
+        !destination.trim() ||
+        /^https?:\/\//i.test(destination)
+      )
+        return;
+      const { normalizedTo, options } = parseRouteTarget(destination);
+      if (typeof router.preloadRoute === "function") {
+        void router.preloadRoute(options).catch(() => {});
+      }
+      const bannerSrc = ROUTE_BANNER_IMAGES[normalizedTo];
+      if (bannerSrc) warmImageUrl(bannerSrc);
+    },
+    [router],
+  );
+
+  useEffect(() => {
+    if (!ready || typeof window === "undefined") return undefined;
+    const warmCoreDestinations = () => {
+      for (const routePath of CORE_NAV_ROUTES) {
+        if (routePath !== path) prefetchRoute(routePath);
+      }
+    };
+    if (typeof window.requestIdleCallback === "function") {
+      const idleId = window.requestIdleCallback(warmCoreDestinations, { timeout: 1200 });
+      return () => window.cancelIdleCallback(idleId);
+    }
+    const timerId = window.setTimeout(warmCoreDestinations, 450);
+    return () => window.clearTimeout(timerId);
+    // Warm top-level navbar/footer routes and banners once after initial hydration.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ready]);
 
   const navigate = useCallback(
     (destination) => {
@@ -78,10 +173,7 @@ export function RudraProvider({ children }) {
         if (typeof window !== "undefined") window.location.assign(destination);
         return;
       }
-      const [rawTo, query = ""] = destination.split("?");
-      const normalizedTo = rawTo.length > 1 && rawTo.endsWith("/") ? rawTo.slice(0, -1) : rawTo || "/";
-      const search = Object.fromEntries(new URLSearchParams(query).entries());
-      const options = Object.keys(search).length > 0 ? { to: normalizedTo, search } : { to: normalizedTo };
+      const { options } = parseRouteTarget(destination);
       void routerNavigate(options);
       setMobileMenuOpen(false);
       setSearchOpen(false);
@@ -89,13 +181,21 @@ export function RudraProvider({ children }) {
       setLightboxItem(null);
       setInquiryOpen(false);
       setReviewOpen(false);
-      if (typeof window !== "undefined") window.scrollTo({ top: 0, behavior: "smooth" });
+      if (typeof window !== "undefined") {
+        try {
+          window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+        } catch {
+          window.scrollTo(0, 0);
+        }
+      }
     },
     [routerNavigate],
   );
 
   const updateStore = useCallback((updater) => {
-    setStore((current) => (typeof updater === "function" ? updater(current) : { ...current, ...updater }));
+    setStore((current) =>
+      typeof updater === "function" ? updater(current) : { ...current, ...updater },
+    );
   }, []);
 
   const openInquiry = useCallback((subject = "Custom heritage commission") => {
@@ -187,6 +287,7 @@ export function RudraProvider({ children }) {
       mobileMenuOpen,
       setMobileMenuOpen,
       navigate,
+      prefetchRoute,
       addInquiry,
       addTestimonial,
     }),
@@ -209,6 +310,7 @@ export function RudraProvider({ children }) {
       searchOpen,
       mobileMenuOpen,
       navigate,
+      prefetchRoute,
       addInquiry,
       addTestimonial,
     ],

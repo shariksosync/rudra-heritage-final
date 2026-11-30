@@ -21,12 +21,32 @@ const CRAFT_DESCRIPTIONS = [
   "Tailored scales, bespoke plaques, and architectural commissions crafted for your space.",
 ];
 
-function InternalLink({ to, className = "", children, ...props }) {
-  const { navigate } = useRudra();
+function InternalLink({
+  to,
+  className = "",
+  children,
+  onMouseEnter,
+  onFocus,
+  onTouchStart,
+  ...props
+}) {
+  const { navigate, prefetchRoute } = useRudra();
   return (
     <a
       href={to}
       className={className}
+      onMouseEnter={(event) => {
+        prefetchRoute(to);
+        onMouseEnter?.(event);
+      }}
+      onFocus={(event) => {
+        prefetchRoute(to);
+        onFocus?.(event);
+      }}
+      onTouchStart={(event) => {
+        prefetchRoute(to);
+        onTouchStart?.(event);
+      }}
       onClick={(event) => {
         if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)
           return;
