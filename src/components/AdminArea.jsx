@@ -85,24 +85,127 @@ function AdminLogin() {
 
 function AdminSidebar({ active }) {
   const { setAdminAuthenticated, navigate, store } = useRudra();
+  const [collapsed, setCollapsed] = useState(false);
+  const pendingTestimonials = store.testimonials.filter((item) => !item.approved).length;
+  const newInquiries = store.inquiries.filter((inquiry) => inquiry.status === "New").length;
+
   return (
-    <aside className="hidden min-h-screen w-64 shrink-0 border-r border-border bg-card shadow-[4px_0_24px_rgba(36,32,29,0.03)] lg:flex lg:flex-col">
-      <a href="/admin/dashboard" onClick={(event) => { event.preventDefault(); navigate("/admin/dashboard"); }} className="flex h-20 items-center gap-3 border-b border-border/80 px-6">
-        <span className="grid size-10 place-items-center border border-antique-gold/80 bg-sand/30 text-primary"><Icon name="crest" size={24} /></span>
-        <span className="font-display text-base leading-tight">Rudra Arts<span className="block font-sans text-[9px] uppercase tracking-[0.16em] text-muted-foreground">Atelier Studio</span></span>
-      </a>
-      <div className="px-4 pb-2 pt-6 text-[10px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">Manage studio</div>
-      <nav className="space-y-1 px-2">
-        {ADMIN_SECTIONS.map(([to, label, icon]) => (
-          <AdminLink key={to} to={to} active={active === to}><Icon name={icon} size={16} />{label}
-            {label === "Testimonials" && store.testimonials.filter((item) => !item.approved).length > 0 && <span className="ml-auto grid size-5 place-items-center rounded-full bg-antique-gold text-[10px] font-semibold tabular-nums text-charcoal">{store.testimonials.filter((item) => !item.approved).length}</span>}
-            {label === "Inquiries" && store.inquiries.filter((inquiry) => inquiry.status === "New").length > 0 && <span className="ml-auto grid size-5 place-items-center rounded-full bg-primary text-[10px] font-semibold tabular-nums text-primary-foreground">{store.inquiries.filter((inquiry) => inquiry.status === "New").length}</span>}
-          </AdminLink>
-        ))}
+    <aside
+      className={`hidden min-h-screen shrink-0 border-r border-border bg-card shadow-[4px_0_24px_rgba(36,32,29,0.03)] transition-all duration-200 lg:flex lg:flex-col ${collapsed ? "w-[72px]" : "w-64"}`}
+    >
+      <div className={`flex h-20 items-center border-b border-border/80 ${collapsed ? "justify-center px-2" : "justify-between px-4"}`}>
+        <a
+          href="/admin/dashboard"
+          onClick={(event) => {
+            event.preventDefault();
+            navigate("/admin/dashboard");
+          }}
+          title="Rudra Arts Atelier Studio"
+          aria-label="Rudra Arts Atelier Studio"
+          className={`flex min-w-0 items-center gap-3 ${collapsed ? "justify-center" : ""}`}
+        >
+          <span className="grid size-10 shrink-0 place-items-center border border-antique-gold/80 bg-sand/30 text-primary">
+            <Icon name="crest" size={22} />
+          </span>
+          {!collapsed && (
+            <span className="truncate font-display text-base leading-tight">
+              Rudra Arts
+              <span className="block font-sans text-[9px] uppercase tracking-[0.16em] text-muted-foreground">
+                Atelier Studio
+              </span>
+            </span>
+          )}
+        </a>
+        {!collapsed && (
+          <button
+            type="button"
+            onClick={() => setCollapsed(true)}
+            aria-label="Collapse sidebar"
+            aria-expanded="true"
+            title="Collapse sidebar"
+            className="grid size-8 shrink-0 place-items-center border border-border text-muted-foreground transition-colors hover:border-antique-gold hover:text-primary"
+          >
+            <Icon name="chevronLeft" size={15} />
+          </button>
+        )}
+      </div>
+      {collapsed && (
+        <div className="flex justify-center border-b border-border/60 py-2">
+          <button
+            type="button"
+            onClick={() => setCollapsed(false)}
+            aria-label="Expand sidebar"
+            aria-expanded="false"
+            title="Expand sidebar"
+            className="grid size-8 place-items-center border border-border text-muted-foreground transition-colors hover:border-antique-gold hover:text-primary"
+          >
+            <Icon name="chevron" size={15} />
+          </button>
+        </div>
+      )}
+      {!collapsed && (
+        <div className="px-4 pb-2 pt-6 text-[10px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">
+          Manage studio
+        </div>
+      )}
+      <nav className={`space-y-1 px-2 ${collapsed ? "pt-3" : ""}`}>
+        {ADMIN_SECTIONS.map(([to, label, icon]) => {
+          const badgeCount =
+            label === "Testimonials" ? pendingTestimonials : label === "Inquiries" ? newInquiries : 0;
+          return (
+            <AdminLink key={to} to={to} active={active === to}>
+              <span
+                title={label}
+                className={`relative flex w-full items-center ${collapsed ? "justify-center py-1" : "gap-3"}`}
+              >
+                <Icon name={icon} size={16} />
+                {!collapsed && <span>{label}</span>}
+                {!collapsed && badgeCount > 0 && (
+                  <span
+                    className={`ml-auto grid size-5 place-items-center rounded-full text-[10px] font-semibold tabular-nums ${
+                      label === "Testimonials"
+                        ? "bg-antique-gold text-charcoal"
+                        : "bg-primary text-primary-foreground"
+                    }`}
+                  >
+                    {badgeCount}
+                  </span>
+                )}
+                {collapsed && badgeCount > 0 && (
+                  <span
+                    aria-label={`${badgeCount} ${label.toLowerCase()}`}
+                    className={`absolute right-0.5 top-0 size-2 rounded-full ${
+                      label === "Testimonials" ? "bg-antique-gold" : "bg-primary"
+                    }`}
+                  />
+                )}
+              </span>
+            </AdminLink>
+          );
+        })}
       </nav>
-      <div className="mt-auto border-t border-border p-4">
-        <button onClick={() => { setAdminAuthenticated(false); navigate("/admin/login"); }} className="flex min-h-10 w-full items-center gap-3 px-3 text-sm text-muted-foreground transition hover:text-primary"><Icon name="logout" size={16} />Sign out</button>
-        <button onClick={() => navigate("/")} className="mt-1 flex min-h-10 w-full items-center gap-3 px-3 text-sm text-muted-foreground transition hover:text-primary"><Icon name="arrow" size={16} />View portfolio site</button>
+      <div className="mt-auto border-t border-border p-3">
+        <button
+          onClick={() => {
+            setAdminAuthenticated(false);
+            navigate("/admin/login");
+          }}
+          aria-label="Sign out"
+          title="Sign out"
+          className={`flex min-h-10 w-full items-center text-sm text-muted-foreground transition hover:text-primary ${collapsed ? "justify-center px-0" : "gap-3 px-3"}`}
+        >
+          <Icon name="logout" size={16} />
+          {!collapsed && <span>Sign out</span>}
+        </button>
+        <button
+          onClick={() => navigate("/")}
+          aria-label="View portfolio site"
+          title="View portfolio site"
+          className={`mt-1 flex min-h-10 w-full items-center text-sm text-muted-foreground transition hover:text-primary ${collapsed ? "justify-center px-0" : "gap-3 px-3"}`}
+        >
+          <Icon name="arrow" size={16} />
+          {!collapsed && <span>View portfolio site</span>}
+        </button>
       </div>
     </aside>
   );

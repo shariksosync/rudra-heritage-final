@@ -171,6 +171,11 @@ describe("Rudra portfolio & studio workflows", () => {
     expect(screen.queryByRole("link", { name: /^Customers$/i })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /^Customers$/i })).not.toBeInTheDocument();
 
+    fireEvent.click(screen.getByRole("button", { name: /Collapse sidebar/i }));
+    expect(screen.getByRole("button", { name: /Expand sidebar/i })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /Expand sidebar/i }));
+    expect(screen.getByRole("button", { name: /Collapse sidebar/i })).toBeInTheDocument();
+
     const homepageLinks = screen.getAllByRole("link", { name: /^Homepage$/i });
     const firstHomepage = homepageLinks[0];
     if (!firstHomepage) {
