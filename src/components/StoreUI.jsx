@@ -103,15 +103,6 @@ export function Button({
   );
 }
 
-export function formatPrice(value) {
-  const amount = Number(value) || 0;
-  return new Intl.NumberFormat("en-IN", {
-    style: "currency",
-    currency: "INR",
-    maximumFractionDigits: 0,
-  }).format(amount);
-}
-
 const LOCAL_ASSET_FALLBACKS = {
   "artisan-craft.png": "/images/artisan-craft.jpg",
   "fort-miniature.png": "/images/fort-miniature.jpg",

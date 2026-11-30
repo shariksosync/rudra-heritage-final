@@ -5,8 +5,8 @@ import { createPageMeta } from "@/lib/page-meta.js";
 export const Route = createFileRoute("/admin/products")({
   head: () => ({
     meta: createPageMeta(
-      "Manage Products | Rudra Arts Admin",
-      "Add, edit, price, and organize Rudra Arts And Handicrafts catalog products.",
+      "Portfolio Works | Rudra Arts Studio",
+      "Add, edit, and curate Rudra Arts And Handicrafts handcrafted portfolio works and commissions.",
     ),
   }),
   component: RudraApp,

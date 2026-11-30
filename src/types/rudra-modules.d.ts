@@ -25,17 +25,13 @@ declare module "@/data/mock-data.js" {
     id: string;
     name: string;
     category: string;
-    price: number;
-    originalPrice: number | null;
     image: string;
     images: string[];
     description: string;
     material: string;
     dimensions: string;
     weight: string;
-    stock: number;
     featured: boolean;
-    bestselling: boolean;
     popularity: number;
     created: string;
     specifications: string;

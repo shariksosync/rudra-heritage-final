@@ -7,32 +7,38 @@ import { routeTree } from "@/routeTree.gen";
 
 const EXPECTED_PATHS = [
   "/",
+  "/portfolio",
   "/shop",
   "/collections",
   "/gallery",
+  "/testimonials",
   "/about",
   "/contact",
-  "/wishlist",
-  "/cart",
-  "/checkout",
-  "/order-confirmation",
+  "/work/shivaji-royal-bronze",
   "/product/shivaji-royal-bronze",
-  "/account",
-  "/account/login",
-  "/account/register",
   "/admin",
   "/admin/login",
   "/admin/dashboard",
   "/admin/products",
   "/admin/categories",
-  "/admin/orders",
-  "/admin/customers",
   "/admin/homepage",
   "/admin/banner",
   "/admin/testimonials",
   "/admin/inquiries",
   "/admin/settings",
   "/nonexistent-heritage-page",
+];
+
+const REMOVED_ECOMMERCE_PATHS = [
+  "/cart",
+  "/checkout",
+  "/order-confirmation",
+  "/wishlist",
+  "/account",
+  "/account/login",
+  "/account/register",
+  "/admin/orders",
+  "/admin/customers",
 ];
 
 // Match routes without running loaders or rendering: loaders may need a server or
@@ -60,5 +66,13 @@ describe("App routing", () => {
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ]);
+  });
+
+  it("matches removed e-commerce routes to the catch-all route rather than dedicated pages", async () => {
+    const { getRouter } = await import("../router");
+    const router = getRouter();
+    for (const path of REMOVED_ECOMMERCE_PATHS) {
+      expect(router.matchRoutes(path).at(-1)?.routeId).toBe("/$");
+    }
   });
 });
