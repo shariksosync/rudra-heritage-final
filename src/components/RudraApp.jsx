@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { AdminArea } from "@/components/AdminArea.jsx";
 import { Button, Icon, StarRating, StoreImage } from "@/components/StoreUI.jsx";
 import { useRudra } from "@/context/RudraContext.jsx";
@@ -1525,8 +1525,10 @@ function InquiryForm({ subject = "General enquiry", showTypeTabs = false, onClos
     );
   }
   const hasSpecificSubject = selectedSubject && selectedSubject !== "General enquiry";
+  const fieldInputClass =
+    "mt-1.5 min-h-10 w-full rounded-xl border px-3.5 text-base outline-none transition placeholder:text-muted-foreground/55 focus:border-primary focus:ring-2 focus:ring-primary/15 sm:min-h-11 sm:text-sm";
   return (
-    <form onSubmit={submit} className="grid gap-4 sm:grid-cols-2">
+    <form onSubmit={submit} className="grid gap-3 sm:grid-cols-2 sm:gap-4">
       {showTypeTabs && (
         <div className="flex flex-wrap gap-2 sm:col-span-2" role="group" aria-label="Inquiry type">
           {inquiryTypes.map((type) => (
@@ -1548,7 +1550,7 @@ function InquiryForm({ subject = "General enquiry", showTypeTabs = false, onClos
           name="name"
           autoComplete="name"
           placeholder="e.g., Aarav Deshpande"
-          className="mt-1.5 min-h-11 w-full rounded-xl border border-[#DFD6C7] bg-white px-3.5 text-sm font-normal text-foreground outline-none transition placeholder:text-muted-foreground/55 focus:border-primary focus:ring-2 focus:ring-primary/15"
+          className={`${fieldInputClass} border-[#DFD6C7] bg-white font-normal text-foreground`}
         />
       </label>
       <label className="block text-xs font-semibold uppercase tracking-[0.06em] text-foreground/85">
@@ -1559,7 +1561,7 @@ function InquiryForm({ subject = "General enquiry", showTypeTabs = false, onClos
           name="email"
           autoComplete="email"
           placeholder="you@example.com"
-          className="mt-1.5 min-h-11 w-full rounded-xl border border-[#DFD6C7] bg-white px-3.5 text-sm font-normal text-foreground outline-none transition placeholder:text-muted-foreground/55 focus:border-primary focus:ring-2 focus:ring-primary/15"
+          className={`${fieldInputClass} border-[#DFD6C7] bg-white font-normal text-foreground`}
         />
       </label>
       <label className="block text-xs font-semibold uppercase tracking-[0.06em] text-foreground/85">
@@ -1570,7 +1572,7 @@ function InquiryForm({ subject = "General enquiry", showTypeTabs = false, onClos
           name="phone"
           autoComplete="tel"
           placeholder="+91 98..."
-          className="mt-1.5 min-h-11 w-full rounded-xl border border-[#DFD6C7] bg-white px-3.5 text-sm font-normal text-foreground outline-none transition placeholder:text-muted-foreground/55 focus:border-primary focus:ring-2 focus:ring-primary/15"
+          className={`${fieldInputClass} border-[#DFD6C7] bg-white font-normal text-foreground`}
         />
       </label>
       <label className="block text-xs font-semibold uppercase tracking-[0.06em] text-foreground/85">
@@ -1580,7 +1582,7 @@ function InquiryForm({ subject = "General enquiry", showTypeTabs = false, onClos
           name="subject"
           value={selectedSubject}
           onChange={(event) => setSelectedSubject(event.target.value)}
-          className={`mt-1.5 min-h-11 w-full rounded-xl border px-3.5 text-sm outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/15 ${hasSpecificSubject ? "border-antique-gold/60 bg-[#FDF8EE] font-medium text-foreground" : "border-[#DFD6C7] bg-white font-normal text-foreground"}`}
+          className={`${fieldInputClass} ${hasSpecificSubject ? "border-antique-gold/60 bg-[#FDF8EE] font-medium text-foreground" : "border-[#DFD6C7] bg-white font-normal text-foreground"}`}
         />
       </label>
       <label className="block text-xs font-semibold uppercase tracking-[0.06em] text-foreground/85 sm:col-span-2">
@@ -1588,12 +1590,12 @@ function InquiryForm({ subject = "General enquiry", showTypeTabs = false, onClos
         <textarea
           required
           name="message"
-          rows="4"
+          rows="3"
           placeholder="Share dimensions, placement, finish preferences, or timeline notes..."
-          className="mt-1.5 w-full rounded-xl border border-[#DFD6C7] bg-white px-3.5 py-3 text-sm font-normal text-foreground outline-none transition placeholder:text-muted-foreground/55 focus:border-primary focus:ring-2 focus:ring-primary/15"
+          className="mt-1.5 w-full rounded-xl border border-[#DFD6C7] bg-white px-3.5 py-2.5 text-base font-normal text-foreground outline-none transition placeholder:text-muted-foreground/55 focus:border-primary focus:ring-2 focus:ring-primary/15 sm:min-h-[104px] sm:py-3 sm:text-sm"
         />
       </label>
-      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border/70 pt-3 sm:col-span-2">
+      <div className="flex flex-wrap items-center justify-between gap-2.5 border-t border-border/70 pt-3 sm:col-span-2 sm:gap-3">
         <Button type="submit" className="shadow-[0_10px_24px_-8px_rgba(158,27,50,0.45)]">
           Send enquiry <Icon name="arrow" size={16} />
         </Button>
@@ -1998,6 +2000,67 @@ function StoreFooter() {
   );
 }
 
+const MODAL_BACKDROP_CLASS =
+  "fixed inset-0 z-[70] flex items-center justify-center overflow-hidden bg-[#0E0E10]/80 p-3 backdrop-blur-md sm:p-5";
+const MODAL_SHELL_CLASS =
+  "animate-modal-in relative flex max-h-[calc(100dvh-1.5rem)] w-full flex-col overflow-hidden rounded-2xl border border-antique-gold/35 bg-[#FAF8F5] shadow-[0_32px_90px_-20px_rgba(0,0,0,0.8)] sm:max-h-[90dvh] sm:rounded-3xl";
+const MODAL_SCROLL_BODY_CLASS =
+  "min-h-0 flex-1 overflow-y-auto overscroll-contain p-4 sm:px-9 sm:py-7";
+
+function useModalBehavior(isOpen, onClose, onKeyDownExtra) {
+  const handlersRef = useRef({ onClose, onKeyDownExtra });
+  handlersRef.current = { onClose, onKeyDownExtra };
+
+  useEffect(() => {
+    if (!isOpen) return undefined;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    function onKeyDown(event) {
+      if (event.key === "Escape") {
+        handlersRef.current.onClose();
+        return;
+      }
+      handlersRef.current.onKeyDownExtra?.(event);
+    }
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [isOpen]);
+}
+
+function ObsidianModalHeader({ eyebrow, titleId, title, subtitle, closeLabel, onClose }) {
+  return (
+    <div className="relative shrink-0 overflow-hidden border-b border-antique-gold/35 bg-[#0E0E10] px-5 py-4 pr-14 text-white sm:px-9 sm:py-6">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -right-12 -top-12 size-36 rounded-full bg-antique-gold/15 blur-2xl sm:size-40"
+      />
+      <button
+        type="button"
+        aria-label={closeLabel}
+        onClick={onClose}
+        className="absolute right-3.5 top-3.5 grid size-9 place-items-center rounded-full border border-white/15 bg-white/10 text-white/85 transition hover:border-antique-gold/60 hover:bg-white/20 hover:text-white sm:right-5 sm:top-5 sm:size-10"
+      >
+        <Icon name="close" size={18} />
+      </button>
+      <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-antique-gold sm:text-[11px]">
+        {eyebrow}
+      </p>
+      <h2
+        id={titleId}
+        className="mt-1 font-display text-xl leading-tight text-white sm:mt-1.5 sm:text-3xl"
+      >
+        {title}
+      </h2>
+      <p className="mt-1 text-[11px] leading-snug text-white/70 sm:mt-1.5 sm:text-xs sm:leading-relaxed">
+        {subtitle}
+      </p>
+    </div>
+  );
+}
+
 function GalleryLightbox() {
   const { store, lightboxItem, setLightboxItem, navigate, openInquiry } = useRudra();
   const entries = store.gallery;
@@ -2005,26 +2068,24 @@ function GalleryLightbox() {
     ? entries.findIndex((entry) => entry.id === lightboxItem.id)
     : -1;
 
-  useEffect(() => {
-    if (!lightboxItem) return undefined;
-    function onKeyDown(event) {
-      if (event.key === "Escape") setLightboxItem(null);
+  useModalBehavior(
+    Boolean(lightboxItem),
+    () => setLightboxItem(null),
+    (event) => {
       if (event.key === "ArrowRight" && entries.length > 1) {
         setLightboxItem(entries[(activeIndex + 1) % entries.length]);
       }
       if (event.key === "ArrowLeft" && entries.length > 1) {
         setLightboxItem(entries[(activeIndex - 1 + entries.length) % entries.length]);
       }
-    }
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [lightboxItem, activeIndex, entries, setLightboxItem]);
+    },
+  );
 
   if (!lightboxItem) return null;
 
   return (
     <div
-      className="fixed inset-0 z-[80] flex items-center justify-center bg-charcoal/90 p-4 backdrop-blur-xs"
+      className="fixed inset-0 z-[80] flex items-center justify-center overflow-hidden bg-charcoal/90 p-3 backdrop-blur-xs sm:p-5"
       role="presentation"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) setLightboxItem(null);
@@ -2034,17 +2095,17 @@ function GalleryLightbox() {
         role="dialog"
         aria-modal="true"
         aria-labelledby="lightbox-title"
-        className="animate-modal-in relative grid max-h-[92vh] w-full max-w-4xl overflow-auto border border-antique-gold/50 bg-charcoal text-primary-foreground shadow-heritage md:grid-cols-[1.25fr_0.75fr]"
+        className="animate-modal-in relative flex max-h-[calc(100dvh-1.5rem)] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-antique-gold/50 bg-charcoal text-primary-foreground shadow-heritage sm:max-h-[90dvh] sm:rounded-3xl md:grid md:grid-cols-[1.25fr_0.75fr]"
       >
         <button
           type="button"
           aria-label="Close gallery view"
           onClick={() => setLightboxItem(null)}
-          className="absolute right-3 top-3 z-10 grid size-10 place-items-center border border-antique-gold/50 bg-charcoal/85 text-primary-foreground transition-colors hover:border-antique-gold hover:text-antique-gold"
+          className="absolute right-3.5 top-3.5 z-10 grid size-9 place-items-center rounded-full border border-antique-gold/50 bg-charcoal/85 text-primary-foreground transition-colors hover:border-antique-gold hover:text-antique-gold sm:right-4 sm:top-4 sm:size-10"
         >
-          <Icon name="close" />
+          <Icon name="close" size={18} />
         </button>
-        <div className="relative aspect-square bg-burgundy-royal md:aspect-auto md:min-h-[420px]">
+        <div className="relative aspect-[4/3] max-h-[36dvh] shrink-0 overflow-hidden bg-burgundy-royal md:aspect-auto md:max-h-none md:min-h-[420px]">
           {lightboxItem.image ? (
             <StoreImage
               src={lightboxItem.image}
@@ -2052,7 +2113,7 @@ function GalleryLightbox() {
               className="size-full object-cover"
             />
           ) : (
-            <div className="relative flex size-full flex-col justify-between px-14 py-8 text-primary-foreground sm:px-16 sm:py-10">
+            <div className="relative flex size-full flex-col justify-between px-12 py-6 text-primary-foreground sm:px-16 sm:py-10">
               <span
                 className="pointer-events-none absolute inset-4 border border-antique-gold/35"
                 aria-hidden="true"
@@ -2065,11 +2126,11 @@ function GalleryLightbox() {
                   <Icon name="award" size={18} />
                 </span>
               </div>
-              <div className="relative z-10 my-auto py-8">
+              <div className="relative z-10 my-auto py-4 sm:py-8">
                 <p className="text-xs uppercase tracking-[0.18em] text-antique-gold">
                   {lightboxItem.tag}
                 </p>
-                <p className="mt-3 font-display text-3xl leading-snug sm:text-4xl">
+                <p className="mt-3 font-display text-2xl leading-snug sm:text-4xl">
                   {lightboxItem.title}
                 </p>
                 {lightboxItem.medium && (
@@ -2091,7 +2152,7 @@ function GalleryLightbox() {
                 onClick={() =>
                   setLightboxItem(entries[(activeIndex - 1 + entries.length) % entries.length])
                 }
-                className="grid size-10 place-items-center rounded-full border border-antique-gold/60 bg-charcoal/80 text-primary-foreground hover:bg-primary"
+                className="grid size-9 place-items-center rounded-full border border-antique-gold/60 bg-charcoal/80 text-primary-foreground hover:bg-primary sm:size-10"
               >
                 <Icon name="chevronLeft" size={18} />
               </button>
@@ -2099,28 +2160,28 @@ function GalleryLightbox() {
                 type="button"
                 aria-label="Next gallery piece"
                 onClick={() => setLightboxItem(entries[(activeIndex + 1) % entries.length])}
-                className="grid size-10 place-items-center rounded-full border border-antique-gold/60 bg-charcoal/80 text-primary-foreground hover:bg-primary"
+                className="grid size-9 place-items-center rounded-full border border-antique-gold/60 bg-charcoal/80 text-primary-foreground hover:bg-primary sm:size-10"
               >
                 <Icon name="chevron" size={18} />
               </button>
             </div>
           )}
         </div>
-        <div className="flex flex-col justify-between p-6 sm:p-8">
+        <div className="flex min-h-0 flex-1 flex-col justify-between overflow-y-auto overscroll-contain p-5 sm:p-8">
           <div>
             <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-antique-gold">
               {lightboxItem.tag} · {String(activeIndex + 1).padStart(2, "0")} /{" "}
               {String(entries.length).padStart(2, "0")}
             </p>
-            <h2 id="lightbox-title" className="mt-3 font-display text-2xl sm:text-3xl">
+            <h2 id="lightbox-title" className="mt-2 font-display text-2xl sm:mt-3 sm:text-3xl">
               {lightboxItem.title}
             </h2>
-            <p className="mt-4 text-sm leading-7 text-primary-foreground/80">
+            <p className="mt-3 text-sm leading-6 text-primary-foreground/80 sm:mt-4 sm:leading-7">
               Handcrafted in our Kolhapur studio. Available in custom scales and museum-grade
               antique patina finishes for homes, offices, and public institutions.
             </p>
           </div>
-          <div className="mt-8 space-y-2.5">
+          <div className="mt-6 space-y-2.5 sm:mt-8">
             <Button
               variant="gold"
               className="w-full"
@@ -2148,19 +2209,12 @@ function GalleryLightbox() {
 function QuickViewModal() {
   const { quickProduct, setQuickProduct, navigate, openInquiry } = useRudra();
 
-  useEffect(() => {
-    if (!quickProduct) return;
-    function onKeyDown(event) {
-      if (event.key === "Escape") setQuickProduct(null);
-    }
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [quickProduct, setQuickProduct]);
+  useModalBehavior(Boolean(quickProduct), () => setQuickProduct(null));
 
   if (!quickProduct) return null;
   return (
     <div
-      className="fixed inset-0 z-[70] flex items-center justify-center bg-[#0E0E10]/80 p-3 backdrop-blur-md sm:p-5"
+      className={MODAL_BACKDROP_CLASS}
       role="presentation"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) setQuickProduct(null);
@@ -2170,56 +2224,60 @@ function QuickViewModal() {
         role="dialog"
         aria-modal="true"
         aria-labelledby="quick-view-title"
-        className="animate-modal-in relative grid max-h-[92vh] w-full max-w-3xl overflow-y-auto rounded-3xl border border-antique-gold/35 bg-[#FAF8F5] shadow-[0_32px_90px_-20px_rgba(0,0,0,0.8)] md:grid-cols-2"
+        className={`${MODAL_SHELL_CLASS} max-w-3xl md:grid md:grid-cols-2`}
       >
         <button
           type="button"
           aria-label="Close quick view"
           onClick={() => setQuickProduct(null)}
-          className="absolute right-4 top-4 z-10 grid size-10 place-items-center rounded-full border border-antique-gold/35 bg-[#0E0E10]/80 text-white backdrop-blur-sm transition hover:border-antique-gold hover:bg-primary hover:text-white"
+          className="absolute right-3.5 top-3.5 z-10 grid size-9 place-items-center rounded-full border border-antique-gold/35 bg-[#0E0E10]/80 text-white backdrop-blur-sm transition hover:border-antique-gold hover:bg-primary hover:text-white sm:right-4 sm:top-4 sm:size-10"
         >
-          <Icon name="close" />
+          <Icon name="close" size={18} />
         </button>
-        <div className="aspect-square overflow-hidden bg-[#0E0E10] md:aspect-auto md:min-h-[420px]">
+        <div className="aspect-[4/3] max-h-[34dvh] shrink-0 overflow-hidden bg-[#0E0E10] md:aspect-auto md:max-h-none md:min-h-[420px]">
           <StoreImage
             src={quickProduct.image}
             alt={quickProduct.name}
             className="size-full object-cover"
           />
         </div>
-        <div className="flex flex-col justify-center p-6 sm:p-9">
-          <p className="inline-flex w-fit rounded-full border border-antique-gold/40 bg-white px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-primary">
-            Creation preview
-          </p>
-          <h2
-            id="quick-view-title"
-            className="mt-4 font-display text-2xl leading-tight text-foreground sm:text-3xl"
-          >
-            {quickProduct.name}
-          </h2>
-          <p className="mt-3 border-l-2 border-antique-gold/60 pl-3 text-xs leading-5 text-muted-foreground">
-            {quickProduct.material}
-            {quickProduct.dimensions ? ` · ${quickProduct.dimensions}` : ""}
-          </p>
-          <p className="mt-4 text-sm leading-6 text-muted-foreground">{quickProduct.description}</p>
-          <div className="mt-7 flex flex-col gap-2.5">
-            <Button
-              className="shadow-[0_10px_24px_-8px_rgba(158,27,50,0.45)]"
-              onClick={() => openInquiry(quickProduct.name)}
+        <div className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain p-5 sm:p-9">
+          <div className="my-auto flex flex-col">
+            <p className="inline-flex w-fit rounded-full border border-antique-gold/40 bg-white px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-primary">
+              Creation preview
+            </p>
+            <h2
+              id="quick-view-title"
+              className="mt-3 font-display text-2xl leading-tight text-foreground sm:mt-4 sm:text-3xl"
             >
-              <Icon name="message" size={16} />
-              Enquire about this work
-            </Button>
-            <Button
-              variant="outline"
-              onClick={() => {
-                const id = quickProduct.id;
-                setQuickProduct(null);
-                navigate(`/work/${id}`);
-              }}
-            >
-              View full details <Icon name="arrow" size={15} />
-            </Button>
+              {quickProduct.name}
+            </h2>
+            <p className="mt-2.5 border-l-2 border-antique-gold/60 pl-3 text-xs leading-5 text-muted-foreground sm:mt-3">
+              {quickProduct.material}
+              {quickProduct.dimensions ? ` · ${quickProduct.dimensions}` : ""}
+            </p>
+            <p className="mt-3 text-sm leading-6 text-muted-foreground sm:mt-4">
+              {quickProduct.description}
+            </p>
+            <div className="mt-5 flex flex-col gap-2.5 sm:mt-7">
+              <Button
+                className="shadow-[0_10px_24px_-8px_rgba(158,27,50,0.45)]"
+                onClick={() => openInquiry(quickProduct.name)}
+              >
+                <Icon name="message" size={16} />
+                Enquire about this work
+              </Button>
+              <Button
+                variant="outline"
+                onClick={() => {
+                  const id = quickProduct.id;
+                  setQuickProduct(null);
+                  navigate(`/work/${id}`);
+                }}
+              >
+                View full details <Icon name="arrow" size={15} />
+              </Button>
+            </div>
           </div>
         </div>
       </section>
@@ -2230,19 +2288,12 @@ function QuickViewModal() {
 function InquiryModal() {
   const { inquiryOpen, setInquiryOpen, inquirySubject } = useRudra();
 
-  useEffect(() => {
-    if (!inquiryOpen) return;
-    function onKeyDown(event) {
-      if (event.key === "Escape") setInquiryOpen(false);
-    }
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [inquiryOpen, setInquiryOpen]);
+  useModalBehavior(inquiryOpen, () => setInquiryOpen(false));
 
   if (!inquiryOpen) return null;
   return (
     <div
-      className="fixed inset-0 z-[70] flex items-center justify-center bg-[#0E0E10]/80 p-3 backdrop-blur-md sm:p-5"
+      className={MODAL_BACKDROP_CLASS}
       role="presentation"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) setInquiryOpen(false);
@@ -2252,35 +2303,17 @@ function InquiryModal() {
         role="dialog"
         aria-modal="true"
         aria-labelledby="custom-inquiry-title"
-        className="animate-modal-in relative max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-3xl border border-antique-gold/35 bg-[#FAF8F5] shadow-[0_32px_90px_-20px_rgba(0,0,0,0.8)]"
+        className={`${MODAL_SHELL_CLASS} max-w-2xl`}
       >
-        <div className="relative overflow-hidden border-b border-antique-gold/35 bg-[#0E0E10] px-6 py-6 pr-16 text-white sm:px-9 sm:py-7">
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -right-12 -top-12 size-40 rounded-full bg-antique-gold/15 blur-2xl"
-          />
-          <button
-            type="button"
-            aria-label="Close custom inquiry"
-            onClick={() => setInquiryOpen(false)}
-            className="absolute right-5 top-5 grid size-10 place-items-center rounded-full border border-white/15 bg-white/10 text-white/85 transition hover:border-antique-gold/60 hover:bg-white/20 hover:text-white"
-          >
-            <Icon name="close" />
-          </button>
-          <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-antique-gold">
-            Atelier Commission &amp; Enquiry
-          </p>
-          <h2
-            id="custom-inquiry-title"
-            className="mt-1.5 font-display text-2xl leading-tight text-white sm:text-3xl"
-          >
-            Tell us about your vision
-          </h2>
-          <p className="mt-1.5 text-xs leading-relaxed text-white/70">
-            Handcrafted sculptures, heritage frames &amp; bespoke commissions from Kolhapur.
-          </p>
-        </div>
-        <div className="p-6 sm:px-9 sm:py-8">
+        <ObsidianModalHeader
+          eyebrow="Atelier Commission & Enquiry"
+          titleId="custom-inquiry-title"
+          title="Tell us about your vision"
+          subtitle="Handcrafted sculptures, heritage frames & bespoke commissions from Kolhapur."
+          closeLabel="Close custom inquiry"
+          onClose={() => setInquiryOpen(false)}
+        />
+        <div className={MODAL_SCROLL_BODY_CLASS}>
           <InquiryForm
             key={inquirySubject}
             subject={inquirySubject}
@@ -2303,14 +2336,10 @@ function ReviewModal() {
       setSent(false);
       setRating(5);
       setHoverRating(0);
-      return;
     }
-    function onKeyDown(event) {
-      if (event.key === "Escape") setReviewOpen(false);
-    }
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [reviewOpen, setReviewOpen]);
+  }, [reviewOpen]);
+
+  useModalBehavior(reviewOpen, () => setReviewOpen(false));
 
   if (!reviewOpen) return null;
 
@@ -2330,7 +2359,7 @@ function ReviewModal() {
 
   return (
     <div
-      className="fixed inset-0 z-[70] flex items-center justify-center bg-[#0E0E10]/80 p-3 backdrop-blur-md sm:p-5"
+      className={MODAL_BACKDROP_CLASS}
       role="presentation"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) setReviewOpen(false);
@@ -2340,35 +2369,17 @@ function ReviewModal() {
         role="dialog"
         aria-modal="true"
         aria-labelledby="review-modal-title"
-        className="animate-modal-in relative max-h-[92vh] w-full max-w-xl overflow-y-auto rounded-3xl border border-antique-gold/35 bg-[#FAF8F5] shadow-[0_32px_90px_-20px_rgba(0,0,0,0.8)]"
+        className={`${MODAL_SHELL_CLASS} max-w-xl`}
       >
-        <div className="relative overflow-hidden border-b border-antique-gold/35 bg-[#0E0E10] px-6 py-6 pr-16 text-white sm:px-9 sm:py-7">
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -right-12 -top-12 size-40 rounded-full bg-antique-gold/15 blur-2xl"
-          />
-          <button
-            type="button"
-            aria-label="Close review modal"
-            onClick={() => setReviewOpen(false)}
-            className="absolute right-5 top-5 grid size-10 place-items-center rounded-full border border-white/15 bg-white/10 text-white/85 transition hover:border-antique-gold/60 hover:bg-white/20 hover:text-white"
-          >
-            <Icon name="close" />
-          </button>
-          <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-antique-gold">
-            Patron Reflections
-          </p>
-          <h2
-            id="review-modal-title"
-            className="mt-1.5 font-display text-2xl leading-tight text-white sm:text-3xl"
-          >
-            Share your review
-          </h2>
-          <p className="mt-1.5 text-xs leading-relaxed text-white/70">
-            Your note guides future collectors admiring handcrafted Maratha artistry.
-          </p>
-        </div>
-        <div className="p-6 sm:px-9 sm:py-8">
+        <ObsidianModalHeader
+          eyebrow="Patron Reflections"
+          titleId="review-modal-title"
+          title="Share your review"
+          subtitle="Your note guides future collectors admiring handcrafted Maratha artistry."
+          closeLabel="Close review modal"
+          onClose={() => setReviewOpen(false)}
+        />
+        <div className={MODAL_SCROLL_BODY_CLASS}>
           {sent ? (
             <div
               role="status"
@@ -2400,13 +2411,13 @@ function ReviewModal() {
               </div>
             </div>
           ) : (
-            <form onSubmit={submit} className="grid gap-4">
-              <div className="rounded-2xl border border-[#DFD6C7] bg-white p-4">
+            <form onSubmit={submit} className="grid gap-3 sm:gap-4">
+              <div className="rounded-2xl border border-[#DFD6C7] bg-white p-3.5 sm:p-4">
                 <span className="block text-xs font-semibold uppercase tracking-[0.06em] text-foreground/85">
                   Your rating
                 </span>
                 <div
-                  className="mt-2.5 flex flex-wrap items-center gap-1.5"
+                  className="mt-2 flex flex-wrap items-center gap-1.5 sm:mt-2.5"
                   role="group"
                   aria-label="Rating"
                   onMouseLeave={() => setHoverRating(0)}
@@ -2455,7 +2466,7 @@ function ReviewModal() {
                   name="name"
                   autoComplete="name"
                   placeholder="e.g., Ananya Deshmukh"
-                  className="mt-1.5 min-h-11 w-full rounded-xl border border-[#DFD6C7] bg-white px-3.5 text-sm font-normal text-foreground outline-none transition placeholder:text-muted-foreground/55 focus:border-primary focus:ring-2 focus:ring-primary/15"
+                  className="mt-1.5 min-h-10 w-full rounded-xl border border-[#DFD6C7] bg-white px-3.5 text-base font-normal text-foreground outline-none transition placeholder:text-muted-foreground/55 focus:border-primary focus:ring-2 focus:ring-primary/15 sm:min-h-11 sm:text-sm"
                 />
               </label>
               <label className="block text-xs font-semibold uppercase tracking-[0.06em] text-foreground/85">
@@ -2464,7 +2475,7 @@ function ReviewModal() {
                   name="product"
                   list="review-work-suggestions"
                   placeholder="e.g., Chhatrapati Shivaji Maharaj Royal Bronze Statue"
-                  className="mt-1.5 min-h-11 w-full rounded-xl border border-[#DFD6C7] bg-white px-3.5 text-sm font-normal text-foreground outline-none transition placeholder:text-muted-foreground/55 focus:border-primary focus:ring-2 focus:ring-primary/15"
+                  className="mt-1.5 min-h-10 w-full rounded-xl border border-[#DFD6C7] bg-white px-3.5 text-base font-normal text-foreground outline-none transition placeholder:text-muted-foreground/55 focus:border-primary focus:ring-2 focus:ring-primary/15 sm:min-h-11 sm:text-sm"
                 />
                 <datalist id="review-work-suggestions">
                   {store.products.map((item) => (
@@ -2477,12 +2488,12 @@ function ReviewModal() {
                 <textarea
                   required
                   name="text"
-                  rows="4"
+                  rows="3"
                   placeholder="Share your thoughts on our craftsmanship, finishes, and commission experience."
-                  className="mt-1.5 w-full rounded-xl border border-[#DFD6C7] bg-white px-3.5 py-3 text-sm font-normal text-foreground outline-none transition placeholder:text-muted-foreground/55 focus:border-primary focus:ring-2 focus:ring-primary/15"
+                  className="mt-1.5 w-full rounded-xl border border-[#DFD6C7] bg-white px-3.5 py-2.5 text-base font-normal text-foreground outline-none transition placeholder:text-muted-foreground/55 focus:border-primary focus:ring-2 focus:ring-primary/15 sm:min-h-[104px] sm:py-3 sm:text-sm"
                 />
               </label>
-              <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border/70 pt-3">
+              <div className="flex flex-wrap items-center justify-between gap-2.5 border-t border-border/70 pt-3 sm:gap-3">
                 <Button type="submit" className="shadow-[0_10px_24px_-8px_rgba(158,27,50,0.45)]">
                   Submit review <Icon name="arrow" size={16} />
                 </Button>
